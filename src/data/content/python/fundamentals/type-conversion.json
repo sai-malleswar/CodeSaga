@@ -1,0 +1,197 @@
+{
+  "title": "Type Conversion (Type Casting)",
+  "subtitle": "Converting strings, numbers, and booleans safely between data types",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 11,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "Type conversion means changing a value from one data type into another — for example, turning the text `\"25\"` into the real number `25` so you can add `5` to it, or turning `100` into `\"100\"` so you can join it into a message.",
+  "realLifeExample": "When you scan a barcode price tag `'499'` printed as text on paper and type it into a calculator, your brain converts the text `'499'` into the number `499` before adding tax!",
+  "whyDoWeNeedIt": "Data from keyboards (`input()`), CSV files, web forms, and URLs arrives as strings (`str`). Without type conversion, math and numeric comparisons fail or behave unexpectedly.",
+  "technicalExplanation": "Python performs two forms of type conversion: **implicit conversion** (coercion), where Python automatically widens `int` to `float` in mixed arithmetic to prevent data loss, and **explicit conversion** (casting), where the programmer invokes constructors like `int()`, `float()`, `str()`, `bool()`, `list()`, or `set()`. Invalid string-to-number casts raise `ValueError`.",
+  "howDoesItWork": [
+    "Implicit: Evaluating `5 + 2.0` automatically converts `5` to `5.0` and returns `7.0` (`float`).",
+    "Explicit: Calling `int(\"42\")` parses the digits and constructs an integer object `42`.",
+    "Calling `int(3.99)` truncates toward zero (producing `3`, NOT rounding to `4`).",
+    "Calling `bool(x)` follows truthiness rules: `0`, `0.0`, `\"\"`, `[]`, `{}`, `None` become `False`; everything else becomes `True`."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "num = int(\"42\")\ndec = float(\"3.14\")\ntext = str(100)\nflag = bool(1)",
+    "parts": [
+      { "token": "int(x)", "meaning": "Converts numeric string or float (truncating decimals) to int." },
+      { "token": "float(x)", "meaning": "Converts integer or numeric string to float." },
+      { "token": "str(x)", "meaning": "Converts any Python object into its string representation." },
+      { "token": "bool(x)", "meaning": "Evaluates truthiness of x -> True or False." }
+    ]
+  },
+  "playground": {
+    "starterCode": "raw_price = \"250\"\ndiscount = \"15.5\"\nfinal = int(raw_price) - float(discount)\nprint(\"Final price:\", final, type(final).__name__)\n\n# Watch out for bool(\"False\")!\nprint(\"bool('False') is:\", bool(\"False\"))"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Implicit vs Explicit Conversion",
+      "code": "# Implicit: int + float -> float\nx = 10 + 2.5\nprint(x, type(x))\n\n# Explicit: str -> int\nage_text = \"19\"\nnext_year = int(age_text) + 1\nprint(next_year)",
+      "expectedOutput": "12.5 <class 'float'>\n20",
+      "lineByLine": [
+        "Line 2: Python promotes `10` to `10.0` automatically.",
+        "Line 7: `int(\"19\")` turns string `'19'` into integer `19` so `+ 1` works."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Truthiness with bool()",
+      "code": "values = [0, 1, -5, \"\", \"hi\", [], [1], None]\nfor v in values:\n    print(repr(v), \"->\", bool(v))",
+      "expectedOutput": "0 -> False\n1 -> True\n-5 -> True\n'' -> False\n'hi' -> True\n[] -> False\n[1] -> True\nNone -> False",
+      "lineByLine": [
+        "Empty containers (`\"\"`, `[]`), zero, and `None` are Falsy (`False`).",
+        "Any non-empty string or non-zero number is Truthy (`True`)."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Safe Parsing of Mixed CSV Numbers",
+      "code": "raw_scores = [\"85\", \"92\", \"78\"]\nnumeric_scores = [int(s) for s in raw_scores]\naverage = sum(numeric_scores) / len(numeric_scores)\nprint(\"Average: \" + str(round(average, 1)))",
+      "expectedOutput": "Average: 85.0",
+      "lineByLine": [
+        "Line 2: Converts every string item in the list into an integer.",
+        "Line 4: Converts the float average back to `str` so `+` can concatenate it."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "table",
+    "title": "Common Type Conversions & Edge Cases",
+    "headers": ["Expression", "Result", "Type", "Note"],
+    "rows": [
+      ["int(\"42\")", "42", "int", "Works on clean integer strings"],
+      ["int(3.99)", "3", "int", "Truncates decimal part, does NOT round"],
+      ["float(\"7\")", "7.0", "float", "Adds .0"],
+      ["bool(\"\")", "False", "bool", "Empty string is False"],
+      ["bool(\"False\")", "True", "bool", "Non-empty string is ALWAYS True!"],
+      ["int(\"3.5\")", "ValueError", "Error", "Use int(float(\"3.5\")) instead"]
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Passing a decimal string directly to int()",
+      "whyWrong": "`int(\"3.14\")` fails with `ValueError` because `.` is not a valid integer digit.",
+      "wrongCode": "n = int(\"3.14\")",
+      "correctCode": "n = int(float(\"3.14\"))"
+    },
+    {
+      "title": "Assuming bool(\"False\") is False",
+      "whyWrong": "Any non-empty string — even `\"False\"` or `\"0\"` — is truthy in Python!",
+      "wrongCode": "flag = bool(\"False\")  # True!",
+      "correctCode": "flag = (\"False\".lower() == \"true\")  # False"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What is the difference between implicit and explicit type conversion?",
+      "answer": "Implicit conversion (coercion) is done automatically by Python when mixing compatible types like `int` and `float`. Explicit conversion (casting) is manually triggered by calling `int()`, `float()`, `str()`, etc."
+    },
+    {
+      "question": "What does `int(9.99)` return and why?",
+      "answer": "It returns `9`. `int()` truncates toward zero instead of rounding."
+    },
+    {
+      "question": "Why does `int(\"12.5\")` raise a ValueError while `int(12.5)` does not?",
+      "answer": "`int()` accepts either a numeric value (which it truncates) or a string representing a base-10 integer literal. `'12.5'` is not an integer literal."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "tc-e1",
+      "difficulty": "Easy",
+      "title": "Add Two String Numbers",
+      "description": "Write a function `add_str_nums(a, b)` that accepts two integer strings like `'15'` and `'25'` and returns their integer sum `40`.",
+      "exampleInput": "add_str_nums('15', '25')",
+      "exampleOutput": "40",
+      "starterCode": "def add_str_nums(a, b):\n    pass\n",
+      "testCases": [
+        { "description": "'15' + '25' = 40", "testCode": "assert add_str_nums('15', '25') == 40" },
+        { "description": "'-3' + '10' = 7", "testCode": "assert add_str_nums('-3', '10') == 7" }
+      ],
+      "hints": ["Convert both with `int(a) + int(b)`."],
+      "solution": "def add_str_nums(a, b):\n    return int(a) + int(b)",
+      "explanation": "Casting both strings to `int` enables numeric addition."
+    },
+    {
+      "id": "tc-e2",
+      "difficulty": "Easy",
+      "title": "Truncate Float String to Integer",
+      "description": "Write a function `parse_whole_part(s)` that takes a decimal string like `'49.95'` and returns the integer `49`.",
+      "exampleInput": "parse_whole_part('49.95')",
+      "exampleOutput": "49",
+      "starterCode": "def parse_whole_part(s):\n    pass\n",
+      "testCases": [
+        { "description": "'49.95' -> 49", "testCode": "assert parse_whole_part('49.95') == 49" },
+        { "description": "'7.0' -> 7", "testCode": "assert parse_whole_part('7.0') == 7" }
+      ],
+      "hints": ["First convert to `float(s)`, then `int(...)`."],
+      "solution": "def parse_whole_part(s):\n    return int(float(s))",
+      "explanation": "`float(s)` parses the decimal string, and `int()` truncates the fractional part."
+    },
+    {
+      "id": "tc-m1",
+      "difficulty": "Medium",
+      "title": "Parse Boolean String Properly",
+      "description": "Write a function `str_to_bool(text)` that returns `True` if `text` (case-insensitive, ignoring outer spaces) is `'true'`, `'yes'`, or `'1'`, and `False` otherwise.",
+      "exampleInput": "str_to_bool(' False ')",
+      "exampleOutput": "False",
+      "starterCode": "def str_to_bool(text):\n    pass\n",
+      "testCases": [
+        { "description": "'TRUE' -> True", "testCode": "assert str_to_bool('TRUE') is True" },
+        { "description": "'False' -> False", "testCode": "assert str_to_bool('False') is False" },
+        { "description": "' yes ' -> True", "testCode": "assert str_to_bool(' yes ') is True" }
+      ],
+      "hints": ["Use `text.strip().lower() in ('true', 'yes', '1')`."],
+      "solution": "def str_to_bool(text):\n    return text.strip().lower() in ('true', 'yes', '1')",
+      "explanation": "Normalizes whitespace and case before comparing against accepted truthy tokens."
+    },
+    {
+      "id": "tc-m2",
+      "difficulty": "Medium",
+      "title": "Digit Sum of an Integer",
+      "description": "Write a function `digit_sum(n)` that returns the sum of all digits of a non-negative integer `n` using string & integer conversion.",
+      "exampleInput": "digit_sum(1234)",
+      "exampleOutput": "10",
+      "starterCode": "def digit_sum(n):\n    pass\n",
+      "testCases": [
+        { "description": "1234 -> 10", "testCode": "assert digit_sum(1234) == 10" },
+        { "description": "905 -> 14", "testCode": "assert digit_sum(905) == 14" }
+      ],
+      "hints": ["Convert `n` to `str(n)`, loop over characters, cast each back with `int(ch)`."],
+      "solution": "def digit_sum(n):\n    return sum(int(ch) for ch in str(n))",
+      "explanation": "Converts integer to string to iterate digits cleanly, then casts each character back to int."
+    },
+    {
+      "id": "tc-c1",
+      "difficulty": "Challenging",
+      "title": "Safe Number Converter",
+      "description": "Write `safe_float(val, default=0.0)` that converts `val` to a `float`, returning `default` if conversion raises `ValueError` or `TypeError`.",
+      "exampleInput": "safe_float('abc', -1.0)",
+      "exampleOutput": "-1.0",
+      "starterCode": "def safe_float(val, default=0.0):\n    pass\n",
+      "testCases": [
+        { "description": "'3.5' -> 3.5", "testCode": "assert safe_float('3.5') == 3.5" },
+        { "description": "'abc' -> default", "testCode": "assert safe_float('abc', -1.0) == -1.0" },
+        { "description": "None -> default", "testCode": "assert safe_float(None, 0.0) == 0.0" }
+      ],
+      "hints": ["Wrap `return float(val)` in a `try ... except (ValueError, TypeError):` block."],
+      "solution": "def safe_float(val, default=0.0):\n    try:\n        return float(val)\n    except (ValueError, TypeError):\n        return default",
+      "explanation": "Gracefully catches invalid strings (`ValueError`) and `None` (`TypeError`)."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Implicit casting promotes `int` to `float` automatically in mixed math.",
+      "Explicit casting uses `int()`, `float()`, `str()`, `bool()`.",
+      "`int(3.9)` gives `3` (truncates); `int('3.9')` raises `ValueError`.",
+      "Zero, `None`, and empty values cast to `False`; everything else (including `'False'`) is `True`."
+    ],
+    "summaryCode": "int(float('9.8'))  # 9\nstr(42)          # '42'\nbool('')         # False"
+  }
+}

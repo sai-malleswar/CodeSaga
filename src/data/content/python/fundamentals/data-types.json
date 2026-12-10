@@ -1,0 +1,195 @@
+{
+  "title": "Python Data Types",
+  "subtitle": "Understanding numbers, text, booleans, and None so Python handles every value properly",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 12,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "Every piece of information in Python has a 'type' that tells Python what you can do with it. You can add two numbers together, capitalize a word, or check if a door is locked (`True` or `False`).\n\nThe four everyday built-in primitive types are `int` (whole numbers), `float` (decimal numbers), `str` (text), and `bool` (`True`/`False`), plus `None` for 'nothing yet'.",
+  "realLifeExample": "On a character stat card:\n- Level: `15` (`int` — whole number)\n- Win Rate: `87.5` (`float` — decimal)\n- Hero Name: `\"Kakashi\"` (`str` — text)\n- Is Active: `True` (`bool` — yes/no)\n- Squad Leader Bonus: `None` (`NoneType` — empty/absent)",
+  "whyDoWeNeedIt": "Knowing data types prevents silly bugs — like trying to add the word `\"10\"` to the number `5`, or accidentally losing decimal cents when calculating prices.",
+  "technicalExplanation": "In Python, every value is an object inheriting from `object`, and every object carries a type pointer inspected via `type(obj)`. Core scalar types include `int` (arbitrary-precision integers), `float` (IEEE-754 64-bit double-precision floating point), `str` (immutable Unicode sequence), `bool` (a subclass of `int` where `True == 1` and `False == 0`), and `NoneType` (the singleton `None`).",
+  "howDoesItWork": [
+    "Write a literal like `42`, `3.14`, `\"hi\"`, `True`, or `None`.",
+    "Python automatically constructs the matching object type in memory.",
+    "Use `type(value)` to inspect what type an object has, or `isinstance(value, int)` to check safely.",
+    "Each type enables specific operations: `+` adds `int`/`float`, while `+` joins `str`."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "count = 10          # int\nprice = 19.99       # float\ntitle = \"CodeSaga\"  # str\nis_open = True      # bool\nempty = None        # NoneType\nprint(type(count), type(price))",
+    "parts": [
+      { "token": "int", "meaning": "Whole numbers (positive, negative, or zero) with unlimited precision." },
+      { "token": "float", "meaning": "Numbers with a decimal point." },
+      { "token": "str", "meaning": "Text wrapped in single `'...'` or double `\"...\"` quotes." },
+      { "token": "bool", "meaning": "Logical `True` or `False` (capitalized!)." },
+      { "token": "None", "meaning": "Special singleton representing absence of a value." }
+    ]
+  },
+  "playground": {
+    "starterCode": "level = 25\ncrit_rate = 0.35\nninja = \"Itachi\"\nis_anbu = True\nnext_mission = None\n\nfor val in (level, crit_rate, ninja, is_anbu, next_mission):\n    print(val, \"->\", type(val).__name__)"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Inspecting Basic Types with type()",
+      "code": "age = 18\nheight = 5.9\ncity = \"Tokyo\"\npassed = True\n\nprint(type(age))\nprint(type(height))\nprint(type(city))\nprint(type(passed))",
+      "expectedOutput": "<class 'int'>\n<class 'float'>\n<class 'str'>\n<class 'bool'>",
+      "lineByLine": [
+        "Lines 1-4: Assign an int, float, string, and boolean.",
+        "Lines 6-9: `type()` reveals the exact class of each object."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "int + float Promotion & String Repetition",
+      "code": "whole = 4\ndecimal = 2.5\nresult = whole + decimal\nprint(result, type(result))\n\nchant = \"Ha\" * 3\nprint(chant)",
+      "expectedOutput": "6.5 <class 'float'>\nHaHaHa",
+      "lineByLine": [
+        "Line 3: Adding `int` and `float` automatically promotes the result to `float`.",
+        "Line 6: Multiplying a `str` by an `int` repeats the text 3 times."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Using None for Optional User Fields",
+      "code": "username = \"luffy\"\nmiddle_name = None\n\nif middle_name is None:\n    print(username, \"has no middle name set.\")\nelse:\n    print(username, middle_name)",
+      "expectedOutput": "luffy has no middle name set.",
+      "lineByLine": [
+        "Line 2: `None` clearly signals that no middle name exists yet (better than `\"\"` in many APIs).",
+        "Line 4: Always check `is None` (identity check) rather than `== None`."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "table",
+    "title": "Python Core Data Types at a Glance",
+    "headers": ["Type", "Example", "Mutable?", "Common Use"],
+    "rows": [
+      ["int", "42, -7, 1000000", "No", "Counters, ages, indexes"],
+      ["float", "3.14, -0.5", "No", "Prices, probabilities, weights"],
+      ["str", "\"Naruto\", 'AI'", "No", "Names, messages, JSON keys"],
+      ["bool", "True, False", "No", "Flags, conditions, permissions"],
+      ["NoneType", "None", "No", "Missing/unset optional values"]
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Mixing strings and numbers with `+`",
+      "whyWrong": "Python will not silently turn `22` into `\"22\"` during `+`. Adding `str + int` raises a `TypeError`.",
+      "wrongCode": "age = 22\nprint(\"Age: \" + age)",
+      "correctCode": "age = 22\nprint(\"Age:\", age)\n# or print(f\"Age: {age}\")"
+    },
+    {
+      "title": "Writing lowercase `true` or `false`",
+      "whyWrong": "Unlike JavaScript, Python booleans must start with a capital letter: `True` and `False`.",
+      "wrongCode": "is_ready = true",
+      "correctCode": "is_ready = True"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Is `bool` related to `int` in Python?",
+      "answer": "Yes! `bool` is a subclass of `int` (`isinstance(True, int)` is `True`). `True` behaves like `1` and `False` behaves like `0` in arithmetic."
+    },
+    {
+      "question": "How large can an `int` be in Python?",
+      "answer": "Python integers have arbitrary precision — they grow dynamically as big as your available RAM allows without overflowing."
+    },
+    {
+      "question": "Why should you check `x is None` instead of `x == None`?",
+      "answer": "`None` is a single unique object in memory. `is None` checks object identity directly (faster and immune to custom `__eq__` overrides), which is PEP 8's standard recommendation."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "dt-e1",
+      "difficulty": "Easy",
+      "title": "Identify Four Types",
+      "description": "Create variables `a = 10`, `b = 2.5`, `c = \"Hi\"`, `d = False`, and print `type(a).__name__` through `type(d).__name__` on one line separated by spaces.",
+      "exampleInput": "(none)",
+      "exampleOutput": "int float str bool",
+      "starterCode": "a = 10\nb = 2.5\nc = \"Hi\"\nd = False\nprint(type(a).__name__, type(b).__name__, type(c).__name__, type(d).__name__)",
+      "testCases": [
+        { "description": "Prints int float str bool", "expectedOutput": "int float str bool" }
+      ],
+      "hints": ["Each `type(x).__name__` returns the clean type string."],
+      "solution": "a = 10\nb = 2.5\nc = \"Hi\"\nd = False\nprint(type(a).__name__, type(b).__name__, type(c).__name__, type(d).__name__)",
+      "explanation": "`__name__` extracts `'int'`, `'float'`, `'str'`, and `'bool'` cleanly."
+    },
+    {
+      "id": "dt-e2",
+      "difficulty": "Easy",
+      "title": "Boolean Arithmetic Check",
+      "description": "Compute `total = True + True + False + 5` and print `total`.",
+      "exampleInput": "(none)",
+      "exampleOutput": "7",
+      "starterCode": "total = True + True + False + 5\nprint(total)",
+      "testCases": [
+        { "description": "total equals 7", "testCode": "assert total == 7" }
+      ],
+      "hints": ["Remember `True` equals `1` and `False` equals `0`."],
+      "solution": "total = True + True + False + 5\nprint(total)",
+      "explanation": "1 + 1 + 0 + 5 evaluates to 7."
+    },
+    {
+      "id": "dt-m1",
+      "difficulty": "Medium",
+      "title": "Check for None Safely",
+      "description": "Write a function `describe_badge(badge)` that returns `'No badge'` if `badge is None`, otherwise returns `f'Badge: {badge}'`.",
+      "exampleInput": "describe_badge(None)",
+      "exampleOutput": "No badge",
+      "starterCode": "def describe_badge(badge):\n    # Write your code here\n    pass\n",
+      "testCases": [
+        { "description": "Handles None", "testCode": "assert describe_badge(None) == 'No badge'" },
+        { "description": "Handles string badge", "testCode": "assert describe_badge('Genin') == 'Badge: Genin'" }
+      ],
+      "hints": ["Use `if badge is None:`."],
+      "solution": "def describe_badge(badge):\n    if badge is None:\n        return 'No badge'\n    return f'Badge: {badge}'",
+      "explanation": "`is None` checks reliably for missing values without misclassifying empty strings or 0."
+    },
+    {
+      "id": "dt-m2",
+      "difficulty": "Medium",
+      "title": "Type Inspector Function",
+      "description": "Write a function `classify_value(v)` that returns `'number'` if `v` is an `int` or `float` (but NOT a `bool`!), `'boolean'` if `v` is a `bool`, and `'other'` otherwise.",
+      "exampleInput": "classify_value(True)",
+      "exampleOutput": "boolean",
+      "starterCode": "def classify_value(v):\n    # Careful: bool is a subclass of int!\n    pass\n",
+      "testCases": [
+        { "description": "True is boolean", "testCode": "assert classify_value(True) == 'boolean'" },
+        { "description": "42 is number", "testCode": "assert classify_value(42) == 'number'" },
+        { "description": "3.14 is number", "testCode": "assert classify_value(3.14) == 'number'" },
+        { "description": "'abc' is other", "testCode": "assert classify_value('abc') == 'other'" }
+      ],
+      "hints": ["Check `isinstance(v, bool)` BEFORE `isinstance(v, (int, float))`!"],
+      "solution": "def classify_value(v):\n    if isinstance(v, bool):\n        return 'boolean'\n    if isinstance(v, (int, float)):\n        return 'number'\n    return 'other'",
+      "explanation": "Because `bool` inherits from `int`, checking `isinstance(v, int)` first would wrongly catch `True`."
+    },
+    {
+      "id": "dt-c1",
+      "difficulty": "Challenging",
+      "title": "Huge Integer Precision",
+      "description": "Compute `big = 2 ** 100` in Python and return the number of digits in `big`.",
+      "exampleInput": "2 ** 100",
+      "exampleOutput": "31",
+      "starterCode": "def count_digits_power_of_two(exp):\n    # Compute 2 ** exp and return its digit count\n    pass\n",
+      "testCases": [
+        { "description": "2**100 has 31 digits", "testCode": "assert count_digits_power_of_two(100) == 31" },
+        { "description": "2**10 has 4 digits", "testCode": "assert count_digits_power_of_two(10) == 4" }
+      ],
+      "hints": ["Convert the integer to `str(...)` and take `len(...)`."],
+      "solution": "def count_digits_power_of_two(exp):\n    return len(str(2 ** exp))",
+      "explanation": "Python computes arbitrary-precision powers seamlessly; `len(str(val))` counts its decimal digits."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Core types: `int`, `float`, `str`, `bool`, `NoneType`.",
+      "Use `type(x)` or `isinstance(x, T)` to inspect types.",
+      "`bool` is a subclass of `int` (`True == 1`, `False == 0`).",
+      "Check `x is None` rather than `x == None`."
+    ],
+    "summaryCode": "isinstance(True, bool)  # True\nx = None\nx is None  # True"
+  }
+}

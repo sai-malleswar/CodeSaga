@@ -1,0 +1,295 @@
+{
+  "title": "Binary Search in Python",
+  "subtitle": "Cutting a sorted search space in half every step to locate answers in O(log n) time",
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 20,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "majorDsa": true,
+  "whatIsIt": "Binary Search is the 'guess a number between 1 and 100' trick. Instead of checking every item from start to finish, you look at the **middle** item: if your target is smaller, you throw away the entire right half; if larger, you throw away the entire left half!",
+  "realLifeExample": "Looking up the word `\"Naruto\"` in a 1,000-page dictionary:\nYou don't start at page 1 (`Aardvark`)! You open the middle (`M`), see `N` comes after `M`, jump halfway to `S`, then halfway back to `N` — finding the word in ~10 flips instead of 600!",
+  "whyDoWeNeedIt": "Linear search across 1 billion sorted records takes up to 1,000,000,000 checks. Binary search takes at most **30 checks** (`log2(10^9) ≈ 30`)!",
+  "technicalExplanation": "Binary Search operates on any monotonic predicate or sorted sequence `[lo, hi]`. In each iteration, it inspects `mid = lo + (hi - lo) // 2` and halves the candidate interval until `lo > hi` (exact search) or `lo == hi` (lower/upper boundary search). Time complexity is `O(log n)` with `O(1)` iterative space.",
+  "howDoesItWork": [
+    "Set `lo = 0` and `hi = len(nums) - 1`.",
+    "While `lo <= hi`, compute `mid = (lo + hi) // 2`.",
+    "If `nums[mid] == target`, return `mid`.",
+    "If `nums[mid] < target`, search right half (`lo = mid + 1`); else search left half (`hi = mid - 1`)."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "lo, hi = 0, len(nums) - 1\nwhile lo <= hi:\n    mid = lo + (hi - lo) // 2\n    if nums[mid] == target:\n        return mid\n    elif nums[mid] < target:\n        lo = mid + 1\n    else:\n        hi = mid - 1\nreturn -1",
+    "parts": [
+      { "token": "while lo <= hi:", "meaning": "Handles single-element intervals cleanly." },
+      { "token": "mid = lo + (hi - lo) // 2", "meaning": "Finds middle index safely without overflow." },
+      { "token": "lo = mid + 1 / hi = mid - 1", "meaning": "Excludes `mid` so the loop always shrinks and terminates." }
+    ]
+  },
+  "playground": {
+    "starterCode": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\nprint(binary_search([2, 5, 8, 12, 16, 23, 38], 23))"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Classic Target Lookup",
+      "code": "def search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target: return mid\n        if nums[mid] < target: lo = mid + 1\n        else: hi = mid - 1\n    return -1\n\nprint(search([-1, 0, 3, 5, 9, 12], 9))",
+      "expectedOutput": "4",
+      "lineByLine": [
+        "Finds `9` at index `4` in 2 steps."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Lower Bound (First Position >= Target)",
+      "code": "def lower_bound(nums, target):\n    lo, hi = 0, len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\nprint(lower_bound([1, 2, 2, 2, 5], 2))",
+      "expectedOutput": "1",
+      "lineByLine": [
+        "Returns index `1`, the very first `2` (just like Python's `bisect.bisect_left`)."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Using Python's Built-in bisect Module",
+      "code": "import bisect\n\nscores = [40, 60, 75, 90]\nidx = bisect.bisect_left(scores, 75)\nprint(\"Index of 75:\", idx)",
+      "expectedOutput": "Index of 75: 2",
+      "lineByLine": [
+        "`bisect_left` is implemented in C inside Python's standard library for ultra-fast O(log n) lookups."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "Binary Search Halving [2, 5, 8, 12, 16, 23, 38] for 23",
+    "steps": [
+      { "label": "lo=0, hi=6 -> mid=3 (12)", "detail": "12 < 23 -> lo = 4" },
+      { "label": "lo=4, hi=6 -> mid=5 (23)", "detail": "23 == 23 -> Return 5!" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Infinite loop by setting `lo = mid` or `hi = mid` carelessly",
+      "whyWrong": "When `lo = 2, hi = 3`, `mid = 2`. Setting `lo = mid` leaves `lo = 2` forever! Move past `mid` (`lo = mid + 1`) unless `hi = mid` with `lo < hi`.",
+      "wrongCode": "while lo < hi:\n    mid = (lo + hi) // 2\n    if cond: lo = mid  # Infinite loop!",
+      "correctCode": "while lo < hi:\n    mid = (lo + hi) // 2\n    if cond: lo = mid + 1\n    else: hi = mid"
+    },
+    {
+      "title": "Running binary search on an unsorted array",
+      "whyWrong": "Discarding half the array only works if the data is sorted (or monotonic).",
+      "wrongCode": "binary_search([9, 1, 5, 3], 5)",
+      "correctCode": "binary_search(sorted([9, 1, 5, 3]), 5)"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Why is `lo + (hi - lo) // 2` taught instead of `(lo + hi) // 2`?",
+      "answer": "In fixed-width integer languages (C++/Java), `lo + hi` can overflow 32-bit `INT_MAX`. Python integers don't overflow, yet `lo + (hi - lo) // 2` remains great defensive style."
+    },
+    {
+      "question": "What is the difference between `bisect_left` and `bisect_right`?",
+      "answer": "`bisect_left` returns the first index where `nums[i] >= target`; `bisect_right` returns the first index where `nums[i] > target`."
+    },
+    {
+      "question": "Can Binary Search work on arrays that aren't globally sorted?",
+      "answer": "Yes — any problem with a monotonic True/False boundary (like rotated sorted arrays, peak finding, or binary search on answer) works in O(log n)."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "bs-1",
+      "difficulty": "Easy",
+      "title": "Binary Search Index",
+      "description": "Given sorted `nums` and `target`, return its index or `-1` if absent.",
+      "exampleInput": "nums=[-1,0,3,5,9,12], target=9",
+      "exampleOutput": "4",
+      "leetcodeUrl": "https://leetcode.com/problems/binary-search/",
+      "starterCode": "def search(nums, target):\n    pass\n",
+      "testCases": [
+        { "description": "Found at 4", "testCode": "assert search([-1,0,3,5,9,12], 9) == 4" },
+        { "description": "Missing -> -1", "testCode": "assert search([-1,0,3,5,9,12], 2) == -1" }
+      ],
+      "hints": ["Standard `lo, hi = 0, len(nums) - 1` loop."],
+      "solution": "def search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target: return mid\n        elif nums[mid] < target: lo = mid + 1\n        else: hi = mid - 1\n    return -1",
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Halves the interval every step."
+    },
+    {
+      "id": "bs-2",
+      "difficulty": "Easy",
+      "title": "Search Insert Position",
+      "description": "Return index of `target` in sorted `nums`, or the index where it would be inserted in order.",
+      "exampleInput": "nums=[1,3,5,6], target=2",
+      "exampleOutput": "1",
+      "leetcodeUrl": "https://leetcode.com/problems/search-insert-position/",
+      "starterCode": "def search_insert(nums, target):\n    pass\n",
+      "testCases": [
+        { "description": "2 -> 1", "testCode": "assert search_insert([1,3,5,6], 2) == 1" },
+        { "description": "7 -> 4", "testCode": "assert search_insert([1,3,5,6], 7) == 4" }
+      ],
+      "hints": ["When standard binary search ends without finding `target`, `lo` IS the exact insertion index!"],
+      "solution": "def search_insert(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target: return mid\n        elif nums[mid] < target: lo = mid + 1\n        else: hi = mid - 1\n    return lo",
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "`lo` always lands at the first index `>= target`."
+    },
+    {
+      "id": "bs-3",
+      "difficulty": "Easy",
+      "title": "Integer Square Root",
+      "description": "Return `floor(sqrt(x))` for non-negative integer `x` without using `** 0.5` or `math.sqrt`.",
+      "exampleInput": "my_sqrt(8)",
+      "exampleOutput": "2",
+      "leetcodeUrl": "https://leetcode.com/problems/sqrtx/",
+      "starterCode": "def my_sqrt(x):\n    pass\n",
+      "testCases": [
+        { "description": "sqrt(8) -> 2", "testCode": "assert my_sqrt(8) == 2" },
+        { "description": "sqrt(16) -> 4", "testCode": "assert my_sqrt(16) == 4" },
+        { "description": "sqrt(0) -> 0", "testCode": "assert my_sqrt(0) == 0" }
+      ],
+      "hints": ["Binary search `mid` in `[0, x]` checking `mid * mid <= x`."],
+      "solution": "def my_sqrt(x):\n    lo, hi, ans = 0, x, 0\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if mid * mid <= x:\n            ans = mid\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return ans",
+      "timeComplexity": "O(log x)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Finds largest integer whose square does not exceed `x`."
+    },
+    {
+      "id": "bs-4",
+      "difficulty": "Easy",
+      "title": "Count Occurrences in Sorted Array",
+      "description": "Return how many times `target` appears in sorted `nums` in O(log n) time.",
+      "exampleInput": "count_occ([1, 2, 2, 2, 3, 5], 2)",
+      "exampleOutput": "3",
+      "starterCode": "def count_occ(nums, target):\n    pass\n",
+      "testCases": [
+        { "description": "2 appears 3 times", "testCode": "assert count_occ([1,2,2,2,3,5], 2) == 3" },
+        { "description": "9 appears 0 times", "testCode": "assert count_occ([1,2,2,2,3,5], 9) == 0" }
+      ],
+      "hints": ["Find `first_idx` and `last_idx + 1` via binary search (or `bisect_right - bisect_left`)."],
+      "solution": "import bisect\ndef count_occ(nums, target):\n    return bisect.bisect_right(nums, target) - bisect.bisect_left(nums, target)",
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Subtracts lower bound from upper bound in O(log n)."
+    },
+    {
+      "id": "bs-5",
+      "difficulty": "Medium",
+      "title": "Find First and Last Position of Element",
+      "description": "Return `[first, last]` index of `target` in sorted `nums`, or `[-1, -1]` if missing.",
+      "exampleInput": "nums=[5,7,7,8,8,10], target=8",
+      "exampleOutput": "[3, 4]",
+      "leetcodeUrl": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
+      "starterCode": "def search_range(nums, target):\n    pass\n",
+      "testCases": [
+        { "description": "8 -> [3,4]", "testCode": "assert search_range([5,7,7,8,8,10], 8) == [3, 4]" },
+        { "description": "6 -> [-1,-1]", "testCode": "assert search_range([5,7,7,8,8,10], 6) == [-1, -1]" }
+      ],
+      "hints": ["Run two binary searches: one biased left (`hi = mid - 1` on match), one biased right (`lo = mid + 1` on match)."],
+      "solution": "def search_range(nums, target):\n    def find(left_bias):\n        lo, hi, ans = 0, len(nums) - 1, -1\n        while lo <= hi:\n            mid = (lo + hi) // 2\n            if nums[mid] == target:\n                ans = mid\n                if left_bias: hi = mid - 1\n                else: lo = mid + 1\n            elif nums[mid] < target: lo = mid + 1\n            else: hi = mid - 1\n        return ans\n    return [find(True), find(False)]",
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Continues searching left or right even after finding a match to pinpoint boundaries."
+    },
+    {
+      "id": "bs-6",
+      "difficulty": "Medium",
+      "title": "Find Minimum in Rotated Sorted Array",
+      "description": "Given a unique rotated sorted array `nums`, return the minimum element in O(log n) time.",
+      "exampleInput": "[3, 4, 5, 1, 2]",
+      "exampleOutput": "1",
+      "leetcodeUrl": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+      "starterCode": "def find_min(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[3,4,5,1,2] -> 1", "testCode": "assert find_min([3, 4, 5, 1, 2]) == 1" },
+        { "description": "[4,5,6,7,0,1,2] -> 0", "testCode": "assert find_min([4, 5, 6, 7, 0, 1, 2]) == 0" }
+      ],
+      "hints": ["Compare `nums[mid]` with `nums[hi]`: if `nums[mid] > nums[hi]`, minimum must be right of `mid` (`lo = mid + 1`)."],
+      "solution": "def find_min(nums):\n    lo, hi = 0, len(nums) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] > nums[hi]:\n            lo = mid + 1\n        else:\n            hi = mid\n    return nums[lo]",
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "The cliff drop always sits in the unsorted half."
+    },
+    {
+      "id": "bs-7",
+      "difficulty": "Medium",
+      "title": "Search in Rotated Sorted Array",
+      "description": "Search `target` in rotated sorted unique `nums` in O(log n) time, returning index or `-1`.",
+      "exampleInput": "nums=[4,5,6,7,0,1,2], target=0",
+      "exampleOutput": "4",
+      "leetcodeUrl": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+      "starterCode": "def search_rotated(nums, target):\n    pass\n",
+      "testCases": [
+        { "description": "0 -> 4", "testCode": "assert search_rotated([4,5,6,7,0,1,2], 0) == 4" },
+        { "description": "3 -> -1", "testCode": "assert search_rotated([4,5,6,7,0,1,2], 3) == -1" }
+      ],
+      "hints": ["At any `mid`, at least one half (`[lo..mid]` or `[mid..hi]`) is guaranteed sorted! Check which half is sorted and if `target` lies inside it."],
+      "solution": "def search_rotated(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target: return mid\n        if nums[lo] <= nums[mid]:\n            if nums[lo] <= target < nums[mid]: hi = mid - 1\n            else: lo = mid + 1\n        else:\n            if nums[mid] < target <= nums[hi]: lo = mid + 1\n            else: hi = mid - 1\n    return -1",
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Identifies the sorted side and checks range membership in O(1)."
+    },
+    {
+      "id": "bs-8",
+      "difficulty": "Medium",
+      "title": "Find Peak Element",
+      "description": "Return index of any peak element (`nums[i] > nums[i-1]` and `nums[i] > nums[i+1]`) in O(log n) time.",
+      "exampleInput": "[1, 2, 1, 3, 5, 6, 4]",
+      "exampleOutput": "5 (or 1)",
+      "leetcodeUrl": "https://leetcode.com/problems/find-peak-element/",
+      "starterCode": "def find_peak_element(nums):\n    pass\n",
+      "testCases": [
+        { "description": "Valid peak returned", "testCode": "arr=[1,2,1,3,5,6,4]; p=find_peak_element(arr); assert p in (1, 5)" }
+      ],
+      "hints": ["If `nums[mid] < nums[mid + 1]`, a peak MUST exist on the right slope (`lo = mid + 1`)."],
+      "solution": "def find_peak_element(nums):\n    lo, hi = 0, len(nums) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] < nums[mid + 1]:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo",
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Always steps uphill toward a guaranteed local peak."
+    },
+    {
+      "id": "bs-9",
+      "difficulty": "Challenging",
+      "title": "Koko Eating Bananas (Binary Search on Answer)",
+      "description": "Return the minimum integer eating speed `k` so Koko finishes all `piles` within `h` hours.",
+      "exampleInput": "piles=[3,6,7,11], h=8",
+      "exampleOutput": "4",
+      "leetcodeUrl": "https://leetcode.com/problems/koko-eating-bananas/",
+      "starterCode": "def min_eating_speed(piles, h):\n    pass\n",
+      "testCases": [
+        { "description": "[3,6,7,11], 8 -> 4", "testCode": "assert min_eating_speed([3,6,7,11], 8) == 4" },
+        { "description": "[30,11,23,4,20], 5 -> 30", "testCode": "assert min_eating_speed([30,11,23,4,20], 5) == 30" }
+      ],
+      "hints": ["Binary search speed `k` between `1` and `max(piles)` using ceiling division `(p + k - 1) // k`."],
+      "solution": "def min_eating_speed(piles, h):\n    lo, hi = 1, max(piles)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        hours = sum((p + mid - 1) // mid for p in piles)\n        if hours <= h:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo",
+      "timeComplexity": "O(n log(max(piles)))",
+      "spaceComplexity": "O(1)",
+      "explanation": "Feasibility is monotonic: faster speed never increases hours needed."
+    },
+    {
+      "id": "bs-10",
+      "difficulty": "Challenging",
+      "title": "Search a 2D Matrix",
+      "description": "Search `target` in an `m x n` matrix where each row is sorted and each row's first integer > previous row's last integer.",
+      "exampleInput": "matrix=[[1,3,5,7],[10,11,16,20],[23,30,34,60]], target=3",
+      "exampleOutput": "True",
+      "leetcodeUrl": "https://leetcode.com/problems/search-a-2d-matrix/",
+      "starterCode": "def search_matrix(matrix, target):\n    pass\n",
+      "testCases": [
+        { "description": "3 -> True", "testCode": "assert search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 3) is True" },
+        { "description": "13 -> False", "testCode": "assert search_matrix([[1,3,5,7],[10,11,16,20],[23,30,34,60]], 13) is False" }
+      ],
+      "hints": ["Treat the `m x n` grid as a flattened 1D array of length `m * n`: `row = mid // cols, col = mid % cols`."],
+      "solution": "def search_matrix(matrix, target):\n    if not matrix or not matrix[0]: return False\n    rows, cols = len(matrix), len(matrix[0])\n    lo, hi = 0, rows * cols - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        val = matrix[mid // cols][mid % cols]\n        if val == target: return True\n        elif val < target: lo = mid + 1\n        else: hi = mid - 1\n    return False",
+      "timeComplexity": "O(log(m * n))",
+      "spaceComplexity": "O(1)",
+      "explanation": "Maps 1D binary search index directly into 2D coordinates in O(1)."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Binary Search requires monotonic/sorted structure and runs in `O(log n)`.",
+      "Exact match loop: `lo <= hi`; boundary search loop: `lo < hi` with `hi = mid`.",
+      "Use `mid // cols` and `mid % cols` for sorted 2D matrices."
+    ],
+    "summaryCode": "lo, hi = 0, len(nums) - 1\nwhile lo <= hi:\n    mid = lo + (hi - lo) // 2"
+  }
+}

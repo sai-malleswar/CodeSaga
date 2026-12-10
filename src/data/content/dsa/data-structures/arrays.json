@@ -1,0 +1,297 @@
+{
+  "title": "Arrays in Python",
+  "subtitle": "Contiguous indexed sequences — the backbone of sliding windows, two pointers, and matrix problems",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 18,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "majorDsa": true,
+  "whatIsIt": "An array stores items side-by-side in memory numbered `0, 1, 2, ...` so you can jump straight to any slot instantly! In Python, dynamic arrays are built right into the `list` type.",
+  "realLifeExample": "Think of numbered lockers in a Solo Leveling Hunter Guild hallway: Locker #0, Locker #1, Locker #2... If you know your gear is in Locker #47, you walk straight to #47 in 1 step (`O(1)`) without checking #0 through #46!",
+  "whyDoWeNeedIt": "Arrays are the #1 most tested data structure in coding interviews. Mastering in-place swaps, prefix passes, reversals, and index manipulation unlocks 60%+ of all DSA patterns.",
+  "technicalExplanation": "Python's `list` is a dynamic array of object references stored contiguously in memory. Index access `arr[i]` is `O(1)` via direct pointer arithmetic (`base + i * pointer_size`). Appending to the end is `O(1)` amortized, while inserting or deleting at index `i` requires shifting `n - i` elements (`O(n)`).",
+  "howDoesItWork": [
+    "Allocate a contiguous block of slots indexed `0` to `n - 1`.",
+    "Direct read/write `arr[i]` takes `O(1)` time.",
+    "Linear scan or `x in arr` takes `O(n)` time.",
+    "In-place algorithms modify `arr` using index swaps (`arr[l], arr[r] = arr[r], arr[l]`) using `O(1)` extra space."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "arr = [10, 20, 30, 40]\narr[0]            # O(1) read\narr.append(50)    # O(1) amortized\narr.pop()         # O(1)\narr.insert(0, 5)  # O(n) shifts right",
+    "parts": [
+      { "token": "arr[i]", "meaning": "Direct random access in O(1) time." },
+      { "token": "len(arr)", "meaning": "Returns length in O(1) time (cached in list header)." },
+      { "token": "arr[l], arr[r] = arr[r], arr[l]", "meaning": "In-place swap in O(1) space." }
+    ]
+  },
+  "playground": {
+    "starterCode": "def reverse_in_place(arr):\n    l, r = 0, len(arr) - 1\n    while l < r:\n        arr[l], arr[r] = arr[r], arr[l]\n        l += 1\n        r -= 1\n    return arr\n\nprint(reverse_in_place([1, 2, 3, 4, 5]))"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Single-Pass Maximum & Minimum",
+      "code": "def min_max(nums):\n    lo = hi = nums[0]\n    for x in nums[1:]:\n        if x < lo: lo = x\n        if x > hi: hi = x\n    return lo, hi\n\nprint(min_max([7, 2, 19, -4, 8]))",
+      "expectedOutput": "(-4, 19)",
+      "lineByLine": [
+        "Initializes `lo` and `hi` to the first element, then updates in one O(n) pass."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Move Zeroes to End In-Place",
+      "code": "def move_zeroes(nums):\n    write = 0\n    for read in range(len(nums)):\n        if nums[read] != 0:\n            nums[write], nums[read] = nums[read], nums[write]\n            write += 1\n    return nums\n\nprint(move_zeroes([0, 1, 0, 3, 12]))",
+      "expectedOutput": "[1, 3, 12, 0, 0]",
+      "lineByLine": [
+        "Maintains a `write` pointer for the next non-zero slot in O(n) time and O(1) space."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Product of Array Except Self (Prefix & Suffix Pass)",
+      "code": "def product_except_self(nums):\n    n = len(nums)\n    ans = [1] * n\n    left = 1\n    for i in range(n):\n        ans[i] = left\n        left *= nums[i]\n    right = 1\n    for i in range(n - 1, -1, -1):\n        ans[i] *= right\n        right *= nums[i]\n    return ans\n\nprint(product_except_self([1, 2, 3, 4]))",
+      "expectedOutput": "[24, 12, 8, 6]",
+      "lineByLine": [
+        "First pass stores prefix product left of `i`; second pass multiplies suffix product right of `i` without division!"
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "table",
+    "title": "Python Array (List) Operation Time Complexities",
+    "headers": ["Operation", "Code", "Time Complexity", "Why"],
+    "rows": [
+      ["Index Read/Write", "arr[i]", "O(1)", "Direct memory offset"],
+      ["Append / Pop End", "arr.append(x) / arr.pop()", "O(1)*", "Amortized end slot"],
+      ["Insert / Pop Front", "arr.insert(0, x) / arr.pop(0)", "O(n)", "Shifts all remaining items"],
+      ["Search Unsorted", "x in arr", "O(n)", "Linear scan"],
+      ["Sort", "arr.sort()", "O(n log n)", "Timsort"]
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Removing elements from a list while iterating forward over it",
+      "whyWrong": "Deleting shifts subsequent indices left, causing the loop to skip elements or raise IndexError!",
+      "wrongCode": "for i in range(len(nums)):\n    if nums[i] == 0: nums.pop(i)  # IndexError!",
+      "correctCode": "nums = [x for x in nums if x != 0]"
+    },
+    {
+      "title": "Creating 2D arrays with `[[0] * cols] * rows`",
+      "whyWrong": "Multiplying a list of lists copies the SAME row reference `rows` times — changing `grid[0][0]` mutates every row!",
+      "wrongCode": "grid = [[0] * 3] * 3\ngrid[0][0] = 9  # Mutates all 3 rows!",
+      "correctCode": "grid = [[0] * 3 for _ in range(3)]"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Why is `[[0] * 3] * 3` dangerous in Python?",
+      "answer": "It creates 3 references to the exact same inner list object. Use `[[0] * 3 for _ in range(3)]` so each row is an independent list."
+    },
+    {
+      "question": "How do you reverse an array in-place in O(1) space?",
+      "answer": "Use two pointers `l = 0` and `r = len(arr) - 1`, swapping `arr[l]` and `arr[r]` while `l < r`."
+    },
+    {
+      "question": "How do you rotate an array right by `k` steps in O(n) time and O(1) extra space?",
+      "answer": "Reverse the entire array, then reverse the first `k % n` elements, then reverse the remaining `n - (k % n)` elements."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "arr-1",
+      "difficulty": "Easy",
+      "title": "Find Maximum Element",
+      "description": "Return the largest integer in a non-empty list `nums` without using built-in `max()`.",
+      "exampleInput": "[3, 9, 2, 14, 5]",
+      "exampleOutput": "14",
+      "starterCode": "def find_max(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[3,9,2,14,5] -> 14", "testCode": "assert find_max([3, 9, 2, 14, 5]) == 14" },
+        { "description": "[-5,-1,-9] -> -1", "testCode": "assert find_max([-5, -1, -9]) == -1" }
+      ],
+      "hints": ["Start `best = nums[0]` (not `0`, so negative arrays work!)."],
+      "solution": "def find_max(nums):\n    best = nums[0]\n    for x in nums[1:]:\n        if x > best:\n            best = x\n    return best",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Scans once tracking the running maximum."
+    },
+    {
+      "id": "arr-2",
+      "difficulty": "Easy",
+      "title": "Running Sum of 1D Array",
+      "description": "Return a list where `ans[i] = sum(nums[0..i])`.",
+      "exampleInput": "[1, 2, 3, 4]",
+      "exampleOutput": "[1, 3, 6, 10]",
+      "leetcodeUrl": "https://leetcode.com/problems/running-sum-of-1d-array/",
+      "starterCode": "def running_sum(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[1,2,3,4] -> [1,3,6,10]", "testCode": "assert running_sum([1, 2, 3, 4]) == [1, 3, 6, 10]" }
+      ],
+      "hints": ["Keep a running `total` variable and append it at each step."],
+      "solution": "def running_sum(nums):\n    total = 0\n    res = []\n    for x in nums:\n        total += x\n        res.append(total)\n    return res",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "explanation": "Accumulates prefix sum in one linear pass."
+    },
+    {
+      "id": "arr-3",
+      "difficulty": "Easy",
+      "title": "Check If Array Is Sorted",
+      "description": "Return `True` if `nums` is sorted in non-decreasing order (`nums[i] <= nums[i+1]`).",
+      "exampleInput": "[1, 2, 2, 5]",
+      "exampleOutput": "True",
+      "starterCode": "def is_sorted(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[1,2,2,5] -> True", "testCode": "assert is_sorted([1, 2, 2, 5]) is True" },
+        { "description": "[1,4,2] -> False", "testCode": "assert is_sorted([1, 4, 2]) is False" }
+      ],
+      "hints": ["Loop `i` from `0` to `len(nums) - 2` and check `nums[i] > nums[i + 1]`."],
+      "solution": "def is_sorted(nums):\n    for i in range(len(nums) - 1):\n        if nums[i] > nums[i + 1]:\n            return False\n    return True",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Any adjacent inversion immediately proves the list is unsorted."
+    },
+    {
+      "id": "arr-4",
+      "difficulty": "Easy",
+      "title": "Missing Number in 0..N",
+      "description": "Given `nums` containing `n` distinct numbers from `[0, n]`, return the single missing number.",
+      "exampleInput": "[3, 0, 1]",
+      "exampleOutput": "2",
+      "leetcodeUrl": "https://leetcode.com/problems/missing-number/",
+      "starterCode": "def missing_number(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[3,0,1] -> 2", "testCode": "assert missing_number([3, 0, 1]) == 2" },
+        { "description": "[0,1] -> 2", "testCode": "assert missing_number([0, 1]) == 2" }
+      ],
+      "hints": ["Expected sum of `0..n` is `n * (n + 1) // 2`. Subtract `sum(nums)`!"],
+      "solution": "def missing_number(nums):\n    n = len(nums)\n    return n * (n + 1) // 2 - sum(nums)",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Gauss formula finds the expected sum in O(1); subtracting actual sum reveals the missing element."
+    },
+    {
+      "id": "arr-5",
+      "difficulty": "Medium",
+      "title": "Move Zeroes In-Place",
+      "description": "Modify `nums` in-place so all `0`s move to the end while keeping non-zero relative order, and return `nums`.",
+      "exampleInput": "[0, 1, 0, 3, 12]",
+      "exampleOutput": "[1, 3, 12, 0, 0]",
+      "leetcodeUrl": "https://leetcode.com/problems/move-zeroes/",
+      "starterCode": "def move_zeroes(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[0,1,0,3,12]", "testCode": "assert move_zeroes([0, 1, 0, 3, 12]) == [1, 3, 12, 0, 0]" },
+        { "description": "[0]", "testCode": "assert move_zeroes([0]) == [0]" }
+      ],
+      "hints": ["Keep a `write` index; swap non-zero items forward."],
+      "solution": "def move_zeroes(nums):\n    write = 0\n    for read in range(len(nums)):\n        if nums[read] != 0:\n            nums[write], nums[read] = nums[read], nums[write]\n            write += 1\n    return nums",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Two-pointer compaction shifts non-zeros left in one pass."
+    },
+    {
+      "id": "arr-6",
+      "difficulty": "Medium",
+      "title": "Best Time to Buy and Sell Stock",
+      "description": "Given daily stock `prices`, return the maximum profit from one buy and a later sell (or `0` if none).",
+      "exampleInput": "[7, 1, 5, 3, 6, 4]",
+      "exampleOutput": "5",
+      "leetcodeUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+      "starterCode": "def max_profit(prices):\n    pass\n",
+      "testCases": [
+        { "description": "[7,1,5,3,6,4] -> 5", "testCode": "assert max_profit([7, 1, 5, 3, 6, 4]) == 5" },
+        { "description": "[7,6,4,3,1] -> 0", "testCode": "assert max_profit([7, 6, 4, 3, 1]) == 0" }
+      ],
+      "hints": ["Track `min_price` seen so far and update `best = max(best, price - min_price)`."],
+      "solution": "def max_profit(prices):\n    min_price = float('inf')\n    best = 0\n    for p in prices:\n        min_price = min(min_price, p)\n        best = max(best, p - min_price)\n    return best",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "At each day, selling today is optimal against the cheapest historical buy price."
+    },
+    {
+      "id": "arr-7",
+      "difficulty": "Medium",
+      "title": "Rotate Array In-Place by K",
+      "description": "Rotate `nums` right by `k` steps in O(1) extra space and return `nums`.",
+      "exampleInput": "rotate([1,2,3,4,5,6,7], 3)",
+      "exampleOutput": "[5,6,7,1,2,3,4]",
+      "leetcodeUrl": "https://leetcode.com/problems/rotate-array/",
+      "starterCode": "def rotate(nums, k):\n    pass\n",
+      "testCases": [
+        { "description": "k=3", "testCode": "assert rotate([1, 2, 3, 4, 5, 6, 7], 3) == [5, 6, 7, 1, 2, 3, 4]" },
+        { "description": "k=5 on len 2", "testCode": "assert rotate([1, 2], 5) == [2, 1]" }
+      ],
+      "hints": ["Write a helper `rev(l, r)` and reverse `[0..n-1]`, `[0..k-1]`, `[k..n-1]`."],
+      "solution": "def rotate(nums, k):\n    n = len(nums)\n    if n == 0: return nums\n    k %= n\n    def rev(l, r):\n        while l < r:\n            nums[l], nums[r] = nums[r], nums[l]\n            l += 1; r -= 1\n    rev(0, n - 1)\n    rev(0, k - 1)\n    rev(k, n - 1)\n    return nums",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Three reversals rearrange prefix and suffix in place without allocating a second array."
+    },
+    {
+      "id": "arr-8",
+      "difficulty": "Medium",
+      "title": "Majority Element (Boyer-Moore Voting)",
+      "description": "Given an array where one value appears strictly more than `n // 2` times, find it in O(n) time and O(1) space.",
+      "exampleInput": "[2, 2, 1, 1, 1, 2, 2]",
+      "exampleOutput": "2",
+      "leetcodeUrl": "https://leetcode.com/problems/majority-element/",
+      "starterCode": "def majority_element(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[2,2,1,1,1,2,2] -> 2", "testCode": "assert majority_element([2, 2, 1, 1, 1, 2, 2]) == 2" },
+        { "description": "[3,2,3] -> 3", "testCode": "assert majority_element([3, 2, 3]) == 3" }
+      ],
+      "hints": ["Keep `candidate` and `count`; increment if matching, decrement otherwise, switch when `count == 0`."],
+      "solution": "def majority_element(nums):\n    cand, count = None, 0\n    for x in nums:\n        if count == 0:\n            cand = x\n        count += 1 if x == cand else -1\n    return cand",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Pairing distinct elements cancels out non-majority items, leaving the true majority."
+    },
+    {
+      "id": "arr-9",
+      "difficulty": "Challenging",
+      "title": "Product of Array Except Self",
+      "description": "Return `ans` where `ans[i]` equals the product of all elements of `nums` except `nums[i]`, WITHOUT using division `/`.",
+      "exampleInput": "[1, 2, 3, 4]",
+      "exampleOutput": "[24, 12, 8, 6]",
+      "leetcodeUrl": "https://leetcode.com/problems/product-of-array-except-self/",
+      "starterCode": "def product_except_self(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[1,2,3,4] -> [24,12,8,6]", "testCode": "assert product_except_self([1, 2, 3, 4]) == [24, 12, 8, 6]" },
+        { "description": "[-1,1,0,-3,3]", "testCode": "assert product_except_self([-1, 1, 0, -3, 3]) == [0, 0, 9, 0, 0]" }
+      ],
+      "hints": ["Compute left prefix products into `ans`, then multiply right suffix products backwards."],
+      "solution": "def product_except_self(nums):\n    n = len(nums)\n    ans = [1] * n\n    left = 1\n    for i in range(n):\n        ans[i] = left\n        left *= nums[i]\n    right = 1\n    for i in range(n - 1, -1, -1):\n        ans[i] *= right\n        right *= nums[i]\n    return ans",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1) extra (excluding output)",
+      "explanation": "Prefix * suffix product handles zeros cleanly without division."
+    },
+    {
+      "id": "arr-10",
+      "difficulty": "Challenging",
+      "title": "Maximum Subarray Sum (Kadane's)",
+      "description": "Find the contiguous subarray with the largest sum and return that sum.",
+      "exampleInput": "[-2, 1, -3, 4, -1, 2, 1, -5, 4]",
+      "exampleOutput": "6",
+      "leetcodeUrl": "https://leetcode.com/problems/maximum-subarray/",
+      "starterCode": "def max_subarray(nums):\n    pass\n",
+      "testCases": [
+        { "description": "Classic array -> 6", "testCode": "assert max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]) == 6" },
+        { "description": "All negative [-3,-1,-2] -> -1", "testCode": "assert max_subarray([-3, -1, -2]) == -1" }
+      ],
+      "hints": ["At each `x`, either extend previous sum `cur + x` or restart fresh at `x`: `cur = max(x, cur + x)`."],
+      "solution": "def max_subarray(nums):\n    cur = best = nums[0]\n    for x in nums[1:]:\n        cur = max(x, cur + x)\n        best = max(best, cur)\n    return best",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Discards negative running prefixes whenever starting fresh at `x` gives a larger sum."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Random index read/write is O(1); front insert/delete is O(n).",
+      "Always build 2D grids with `[ [0]*c for _ in range(r) ]`.",
+      "Use Two Pointers, Prefix Sums, and In-Place Swaps to reach O(n) time & O(1) space."
+    ],
+    "summaryCode": "grid = [[0] * cols for _ in range(rows)]"
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "title": "Classes and Objects in Python",
+  "subtitle": "Creating reusable blueprints (classes) and real instances (objects) to model the world",
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 16,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "A **class** is a blueprint — like the architectural drawing of a ninja headband or a car. An **object** is the actual thing built from that blueprint!\n\nFrom one `Ninja` blueprint, you can create hundreds of separate `Ninja` objects (`naruto`, `sasuke`, `sakura`), each with its own name, rank, and chakra level.",
+  "realLifeExample": "In an RPG game:\n- Blueprint (Class): `Character` defines that every character has `name`, `hp`, and can `attack()`.\n- Objects (Instances): `hero = Character(\"Naruto\", 100)` and `rival = Character(\"Sasuke\", 95)`. Each object tracks its own HP independently!",
+  "whyDoWeNeedIt": "When building real software (games, APIs, ML pipelines), keeping data (attributes) and actions (methods) bundled together inside clean objects prevents messy global variables and duplicated functions.",
+  "technicalExplanation": "In Python, a `class` statement creates a class object (a namespace & type factory). Calling `ClassName(...)` allocates a new instance via `__new__`, then invokes `__init__(self, ...)` to populate instance attributes inside `self.__dict__`. Methods defined inside the class automatically bind `self` as their first argument when accessed on an instance.",
+  "howDoesItWork": [
+    "Define a blueprint with `class ClassName:` (PascalCase naming).",
+    "Add `__init__(self, ...)` to initialize each new object's starting attributes.",
+    "Add methods (functions inside the class) that take `self` to read/update that object's data.",
+    "Instantiate objects by calling `obj = ClassName(args)` and call methods via `obj.method()`."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "class Ninja:\n    def __init__(self, name, chakra=100):\n        self.name = name\n        self.chakra = chakra\n\n    def train(self, boost):\n        self.chakra += boost\n        return f\"{self.name} now has {self.chakra} chakra!\"\n\nn = Ninja(\"Naruto\")\nprint(n.train(50))",
+    "parts": [
+      { "token": "class Ninja:", "meaning": "Defines a new class named Ninja." },
+      { "token": "__init__", "meaning": "Constructor method called automatically when creating an object." },
+      { "token": "self", "meaning": "Refers to the specific object instance being created or called." }
+    ]
+  },
+  "playground": {
+    "starterCode": "class Ninja:\n    def __init__(self, name, chakra=100):\n        self.name = name\n        self.chakra = chakra\n\n    def cast_jutsu(self, cost):\n        if self.chakra < cost:\n            return f\"{self.name}: Not enough chakra!\"\n        self.chakra -= cost\n        return f\"{self.name} cast jutsu! Remaining: {self.chakra}\"\n\nnaruto = Ninja(\"Naruto\", 120)\nprint(naruto.cast_jutsu(40))\nprint(naruto.cast_jutsu(100))"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Simple Class and Multiple Objects",
+      "code": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def bark(self):\n        return f\"{self.name} says Woof!\"\n\nd1 = Dog(\"Akamaru\")\nd2 = Dog(\"Pakkun\")\nprint(d1.bark())\nprint(d2.bark())",
+      "expectedOutput": "Akamaru says Woof!\nPakkun says Woof!",
+      "lineByLine": [
+        "Lines 8-9: Creates two independent `Dog` instances from one blueprint.",
+        "Lines 10-11: Each object remembers its own `self.name`."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Bank Account with State Validation",
+      "code": "class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        if amount > 0:\n            self.balance += amount\n\n    def withdraw(self, amount):\n        if amount <= self.balance:\n            self.balance -= amount\n            return True\n        return False\n\nacc = BankAccount(\"Luffy\", 500)\nacc.deposit(200)\nprint(\"Withdrew 600:\", acc.withdraw(600), \"Balance:\", acc.balance)",
+      "expectedOutput": "Withdrew 600: True Balance: 100",
+      "lineByLine": [
+        "Methods enforce business rules (never allow negative overdraft) right alongside the data."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "E-Commerce Shopping Cart Object",
+      "code": "class Cart:\n    def __init__(self):\n        self.items = []\n\n    def add_item(self, name, price):\n        self.items.append({\"name\": name, \"price\": price})\n\n    def total(self):\n        return sum(item[\"price\"] for item in self.items)\n\ncart = Cart()\ncart.add_item(\"Keyboard\", 2500)\ncart.add_item(\"Mouse\", 900)\nprint(\"Cart total:\", cart.total())",
+      "expectedOutput": "Cart total: 3400",
+      "lineByLine": [
+        "Line 3: Creating `self.items = []` inside `__init__` guarantees every Cart gets its own fresh list."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "boxes",
+    "title": "One Class Blueprint -> Multiple Independent Objects",
+    "items": [
+      { "label": "Class: Ninja", "value": "Blueprint", "note": "Defines name, chakra, train()" },
+      { "label": "Object 1: n1", "value": "Naruto (120)", "note": "Own memory dict" },
+      { "label": "Object 2: n2", "value": "Sasuke (110)", "note": "Own memory dict" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Forgetting `self` as the first parameter of a method",
+      "whyWrong": "Python automatically passes the instance as the first argument when you call `obj.method()`. Missing `self` raises `TypeError: takes 0 positional arguments but 1 was given`.",
+      "wrongCode": "class Hero:\n    def greet():\n        print(\"Hi!\")",
+      "correctCode": "class Hero:\n    def greet(self):\n        print(\"Hi!\")"
+    },
+    {
+      "title": "Putting a mutable list as a class attribute instead of inside `__init__`",
+      "whyWrong": "A list defined at class level is shared across EVERY object created from that class!",
+      "wrongCode": "class Bag:\n    items = []  # Shared by ALL bags!",
+      "correctCode": "class Bag:\n    def __init__(self):\n        self.items = []  # Unique per bag"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What is the difference between a class and an object?",
+      "answer": "A class is the blueprint/template defining structure and behavior, while an object is a concrete instance allocated in memory from that class."
+    },
+    {
+      "question": "What does `self` represent in Python OOP?",
+      "answer": "`self` is a reference to the current instance on which a method is being invoked, allowing access to that specific object's attributes and other methods."
+    },
+    {
+      "question": "What is the difference between a class attribute and an instance attribute?",
+      "answer": "A class attribute is defined directly inside the class body and shared across all instances; an instance attribute is attached to `self` inside `__init__` and belongs uniquely to that object."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "oop-e1",
+      "difficulty": "Easy",
+      "title": "Book Class",
+      "description": "Create a `Book` class with `__init__(self, title, author)` and a `summary(self)` method returning `'<title> by <author>'`.",
+      "exampleInput": "Book('Clean Code', 'Robert Martin').summary()",
+      "exampleOutput": "Clean Code by Robert Martin",
+      "starterCode": "class Book:\n    pass\n",
+      "testCases": [
+        { "description": "Returns formatted summary", "testCode": "assert Book('Clean Code', 'Robert Martin').summary() == 'Clean Code by Robert Martin'" }
+      ],
+      "hints": ["Store `self.title = title` and `self.author = author` in `__init__`."],
+      "solution": "class Book:\n    def __init__(self, title, author):\n        self.title = title\n        self.author = author\n\n    def summary(self):\n        return f'{self.title} by {self.author}'",
+      "explanation": "Stores instance attributes in `__init__` and formats them in `summary()`."
+    },
+    {
+      "id": "oop-e2",
+      "difficulty": "Easy",
+      "title": "Counter Object",
+      "description": "Create a `Counter` class starting at `count = 0` with `inc()` (adds 1) and `reset()` (sets back to 0).",
+      "exampleInput": "c = Counter(); c.inc(); c.inc(); c.count",
+      "exampleOutput": "2",
+      "starterCode": "class Counter:\n    pass\n",
+      "testCases": [
+        { "description": "inc and reset work", "testCode": "c = Counter()\nc.inc()\nc.inc()\nassert c.count == 2\nc.reset()\nassert c.count == 0" }
+      ],
+      "hints": ["Initialize `self.count = 0` in `__init__`."],
+      "solution": "class Counter:\n    def __init__(self):\n        self.count = 0\n    def inc(self):\n        self.count += 1\n    def reset(self):\n        self.count = 0",
+      "explanation": "Encapsulates state mutations cleanly through methods."
+    },
+    {
+      "id": "oop-m1",
+      "difficulty": "Medium",
+      "title": "Rectangle Class with Area & Square Check",
+      "description": "Create `Rectangle(width, height)` with `area()`, `perimeter()`, and `is_square()` methods.",
+      "exampleInput": "Rectangle(4, 4).is_square()",
+      "exampleOutput": "True",
+      "starterCode": "class Rectangle:\n    pass\n",
+      "testCases": [
+        { "description": "Area & perimeter", "testCode": "r = Rectangle(3, 5)\nassert r.area() == 15\nassert r.perimeter() == 16\nassert r.is_square() is False" },
+        { "description": "Square check", "testCode": "assert Rectangle(4, 4).is_square() is True" }
+      ],
+      "hints": ["`is_square` returns `self.width == self.height`."],
+      "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n    def area(self):\n        return self.width * self.height\n    def perimeter(self):\n        return 2 * (self.width + self.height)\n    def is_square(self):\n        return self.width == self.height",
+      "explanation": "Each method computes geometry directly from `self.width` and `self.height`."
+    },
+    {
+      "id": "oop-m2",
+      "difficulty": "Medium",
+      "title": "Student Grade Tracker",
+      "description": "Create `Student(name)` with an empty `scores` list per instance, `add_score(s)`, and `average()` returning `0` if empty or the mean float.",
+      "exampleInput": "s = Student('Lee'); s.add_score(80); s.add_score(90); s.average()",
+      "exampleOutput": "85.0",
+      "starterCode": "class Student:\n    pass\n",
+      "testCases": [
+        { "description": "Separate score lists per student", "testCode": "s1 = Student('A')\ns2 = Student('B')\ns1.add_score(80)\ns1.add_score(90)\nassert s1.average() == 85.0\nassert s2.average() == 0" }
+      ],
+      "hints": ["Always initialize `self.scores = []` inside `__init__`, not at class level!"],
+      "solution": "class Student:\n    def __init__(self, name):\n        self.name = name\n        self.scores = []\n    def add_score(self, s):\n        self.scores.append(s)\n    def average(self):\n        if not self.scores:\n            return 0\n        return sum(self.scores) / len(self.scores)",
+      "explanation": "Avoids the shared mutable class attribute trap and guards division by zero."
+    },
+    {
+      "id": "oop-c1",
+      "difficulty": "Challenging",
+      "title": "RPG Character Duel",
+      "description": "Create `Fighter(name, hp, attack_power)` with `is_alive()` (`hp > 0`) and `attack(other)` that reduces `other.hp` by `self.attack_power` (clamped at minimum `0`).",
+      "exampleInput": "a = Fighter('A', 50, 20); b = Fighter('B', 30, 10); a.attack(b); b.hp",
+      "exampleOutput": "10",
+      "starterCode": "class Fighter:\n    pass\n",
+      "testCases": [
+        { "description": "Reduces opponent HP and clamps at 0", "testCode": "a = Fighter('Naruto', 50, 20)\nb = Fighter('Bot', 30, 10)\na.attack(b)\nassert b.hp == 10 and b.is_alive() is True\na.attack(b)\nassert b.hp == 0 and b.is_alive() is False" }
+      ],
+      "hints": ["In `attack(self, other)`, set `other.hp = max(0, other.hp - self.attack_power)`."],
+      "solution": "class Fighter:\n    def __init__(self, name, hp, attack_power):\n        self.name = name\n        self.hp = hp\n        self.attack_power = attack_power\n    def is_alive(self):\n        return self.hp > 0\n    def attack(self, other):\n        other.hp = max(0, other.hp - self.attack_power)",
+      "explanation": "Objects interact cleanly by passing another instance (`other`) as a method argument."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "A `class` is a blueprint; an `object` is a concrete instance.",
+      "`__init__(self, ...)` initializes per-instance attributes.",
+      "`self` always refers to the calling instance.",
+      "Put mutable defaults (`[]`, `{}`) inside `__init__`, never as class attributes."
+    ],
+    "summaryCode": "class Hero:\n    def __init__(self, name):\n        self.name = name"
+  }
+}

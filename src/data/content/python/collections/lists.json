@@ -1,0 +1,195 @@
+{
+  "title": "Python Lists",
+  "subtitle": "Ordered, changeable collections that hold sequences of items in a single variable",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 15,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "A Python list is like a numbered backpack with expandable pockets. You can put multiple items inside in a specific order, look up item #0 or #2 anytime, add new items at the end, or swap items out whenever you want.",
+  "realLifeExample": "A ninja squad roster `team7 = [\"Naruto\", \"Sasuke\", \"Sakura\"]`.\n- Position 0 is `\"Naruto\"`\n- Position 1 is `\"Sasuke\"`\n- If Sai joins later, `team7.append(\"Sai\")` adds him right to the end!",
+  "whyDoWeNeedIt": "Instead of making `item1`, `item2`, `item3`... up to `item1000`, lists let you store, loop over, sort, and transform thousands of items under one clean name.",
+  "technicalExplanation": "A Python `list` is a dynamic, mutable, heterogeneous sequence backed internally by a contiguous array of object pointers (PyObject*) in CPython. Random access by index `arr[i]` takes O(1) time, `append()` takes amortized O(1) time (the underlying buffer over-allocates to grow geometrically), while inserting or deleting at the front `insert(0, x)` takes O(n) time due to shifting pointers.",
+  "howDoesItWork": [
+    "Create a list using square brackets `[item1, item2, ...]`, or `[]` for an empty list.",
+    "Access elements by 0-based index (`nums[0]`) or negative index from the end (`nums[-1]`).",
+    "Modify elements in place (`nums[1] = 99`), add with `append()`/`extend()`, or remove with `pop()`/`remove()`.",
+    "Slice sublists cleanly with `nums[start:stop:step]`."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "items = [\"kunai\", \"scroll\", \"potion\"]\nitems.append(\"map\")\nfirst = items[0]\nlast = items[-1]\nitems[1] = \"golden scroll\"",
+    "parts": [
+      { "token": "[...]", "meaning": "Square brackets create a list literal." },
+      { "token": "items[0]", "meaning": "Zero-based indexing gets the first element." },
+      { "token": "items[-1]", "meaning": "Negative indexing counts backwards from the end." },
+      { "token": ".append(x)", "meaning": "Adds a single item to the end in O(1) amortized time." }
+    ]
+  },
+  "playground": {
+    "starterCode": "squad = [\"Naruto\", \"Sasuke\", \"Sakura\"]\nsquad.append(\"Kakashi\")\nprint(\"Full squad:\", squad)\nprint(\"Leader (last):\", squad[-1])\nprint(\"First two:\", squad[:2])"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Creating, Accessing, and Updating Lists",
+      "code": "scores = [70, 85, 90]\nprint(\"First:\", scores[0])\nscores[1] = 88\nscores.append(95)\nprint(\"Updated:\", scores)",
+      "expectedOutput": "First: 70\nUpdated: [70, 88, 90, 95]",
+      "lineByLine": [
+        "Line 1: Creates a 3-element list.",
+        "Line 3: Lists are mutable, so `scores[1] = 88` updates index 1 in place.",
+        "Line 4: `append(95)` adds 95 at the end."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Slicing, Removing & Sorting",
+      "code": "nums = [40, 10, 30, 20]\nremoved = nums.pop()       # removes last (20)\nnums.sort()                # sorts in place\nprint(\"Sorted:\", nums, \"Removed:\", removed)\nprint(\"Reversed copy:\", nums[::-1])",
+      "expectedOutput": "Sorted: [10, 30, 40] Removed: 20\nReversed copy: [40, 30, 10]",
+      "lineByLine": [
+        "Line 2: `pop()` removes and returns the last element in O(1).",
+        "Line 3: `.sort()` modifies `nums` directly and returns `None`.",
+        "Line 5: `[::-1]` returns a reversed shallow copy without changing `nums`."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Filtering & Transforming Cart Prices",
+      "code": "prices = [120, 45, 300, 80, 250]\npremium = [p for p in prices if p >= 100]\nprint(\"Premium items:\", premium)\nprint(\"Total premium cost:\", sum(premium))",
+      "expectedOutput": "Premium items: [120, 300, 250]\nTotal premium cost: 670",
+      "lineByLine": [
+        "Line 2: List comprehension builds a new list keeping only prices >= 100.",
+        "Line 4: Built-in `sum()` totals all numbers in one call."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "boxes",
+    "title": "Positive vs Negative List Indexing",
+    "items": [
+      { "label": "Index 0 / -4", "value": "\"Naruto\"", "note": "First" },
+      { "label": "Index 1 / -3", "value": "\"Sasuke\"", "note": "Second" },
+      { "label": "Index 2 / -2", "value": "\"Sakura\"", "note": "Third" },
+      { "label": "Index 3 / -1", "value": "\"Kakashi\"", "note": "Last" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Assigning the result of `.sort()` or `.append()`",
+      "whyWrong": "`.sort()` and `.append()` mutate the list in place and return `None`! Reassigning overwrites your list with `None`.",
+      "wrongCode": "nums = [3, 1, 2]\nnums = nums.sort()  # nums is now None!",
+      "correctCode": "nums = [3, 1, 2]\nnums.sort()  # or nums = sorted(nums)"
+    },
+    {
+      "title": "Aliasing instead of copying (`b = a`)",
+      "whyWrong": "`b = a` does NOT copy the list — both names point to the exact same list! Changing `b` also mutates `a`.",
+      "wrongCode": "a = [1, 2, 3]\nb = a\nb.append(4)  # a also has 4!",
+      "correctCode": "a = [1, 2, 3]\nb = a.copy()  # independent copy\nb.append(4)"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What is the time complexity of `list.append()` vs `list.insert(0, x)` in Python?",
+      "answer": "`append()` is O(1) amortized because Python over-allocates array capacity. `insert(0, x)` is O(n) because every existing element must shift one slot right."
+    },
+    {
+      "question": "What is the difference between `.append(x)` and `.extend(iterable)`?",
+      "answer": "`append([4, 5])` adds `[4, 5]` as a single nested list element, while `extend([4, 5])` unpacks and appends `4` and `5` individually."
+    },
+    {
+      "question": "How do `list.sort()` and `sorted(list)` differ?",
+      "answer": "`list.sort()` sorts in place and returns `None` (works only on lists). `sorted(iterable)` returns a new sorted list and works on any iterable."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "list-e1",
+      "difficulty": "Easy",
+      "title": "Sum of Even Numbers",
+      "description": "Write `sum_evens(nums)` that returns the sum of all even integers in the list `nums`.",
+      "exampleInput": "sum_evens([1, 2, 3, 4, 6])",
+      "exampleOutput": "12",
+      "starterCode": "def sum_evens(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[1,2,3,4,6] -> 12", "testCode": "assert sum_evens([1, 2, 3, 4, 6]) == 12" },
+        { "description": "[1,3,5] -> 0", "testCode": "assert sum_evens([1, 3, 5]) == 0" }
+      ],
+      "hints": ["Use `sum(x for x in nums if x % 2 == 0)`."],
+      "solution": "def sum_evens(nums):\n    return sum(x for x in nums if x % 2 == 0)",
+      "explanation": "Filters even numbers and sums them in O(n) time."
+    },
+    {
+      "id": "list-e2",
+      "difficulty": "Easy",
+      "title": "First and Last Element",
+      "description": "Write `ends(nums)` returning `[nums[0], nums[-1]]`. If `nums` is empty, return `[]`.",
+      "exampleInput": "ends([10, 20, 30])",
+      "exampleOutput": "[10, 30]",
+      "starterCode": "def ends(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[10,20,30] -> [10,30]", "testCode": "assert ends([10, 20, 30]) == [10, 30]" },
+        { "description": "[] -> []", "testCode": "assert ends([]) == []" }
+      ],
+      "hints": ["Check `if not nums: return []` first."],
+      "solution": "def ends(nums):\n    if not nums:\n        return []\n    return [nums[0], nums[-1]]",
+      "explanation": "Guarding against empty lists prevents IndexError."
+    },
+    {
+      "id": "list-m1",
+      "difficulty": "Medium",
+      "title": "Second Largest Distinct Number",
+      "description": "Write `second_largest(nums)` returning the second largest unique value in `nums`. Return `None` if fewer than 2 unique numbers exist.",
+      "exampleInput": "second_largest([5, 9, 9, 3, 7])",
+      "exampleOutput": "7",
+      "starterCode": "def second_largest(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[5,9,9,3,7] -> 7", "testCode": "assert second_largest([5, 9, 9, 3, 7]) == 7" },
+        { "description": "[4,4] -> None", "testCode": "assert second_largest([4, 4]) is None" }
+      ],
+      "hints": ["Convert to `set(nums)` or track `first` and `second` in one loop."],
+      "solution": "def second_largest(nums):\n    unique = sorted(set(nums))\n    return unique[-2] if len(unique) >= 2 else None",
+      "explanation": "Deduplicating with `set` and sorting gives the second largest distinct element at `[-2]`."
+    },
+    {
+      "id": "list-m2",
+      "difficulty": "Medium",
+      "title": "Rotate List Right by K",
+      "description": "Write `rotate_right(nums, k)` returning a new list rotated right by `k` steps.",
+      "exampleInput": "rotate_right([1, 2, 3, 4, 5], 2)",
+      "exampleOutput": "[4, 5, 1, 2, 3]",
+      "starterCode": "def rotate_right(nums, k):\n    pass\n",
+      "testCases": [
+        { "description": "k=2", "testCode": "assert rotate_right([1, 2, 3, 4, 5], 2) == [4, 5, 1, 2, 3]" },
+        { "description": "k larger than len", "testCode": "assert rotate_right([1, 2, 3], 4) == [3, 1, 2]" },
+        { "description": "empty list", "testCode": "assert rotate_right([], 3) == []" }
+      ],
+      "hints": ["Normalize `k = k % len(nums)` and slice `nums[-k:] + nums[:-k]`."],
+      "solution": "def rotate_right(nums, k):\n    if not nums:\n        return []\n    k %= len(nums)\n    return nums[-k:] + nums[:-k] if k else nums[:]",
+      "explanation": "Modulo handles rotations larger than the list length; slicing joins tail and head cleanly."
+    },
+    {
+      "id": "list-c1",
+      "difficulty": "Challenging",
+      "title": "Remove Duplicates Preserving Order",
+      "description": "Write `dedupe_preserve_order(items)` that returns a new list with duplicates removed while keeping the original first-seen order (without using `dict.fromkeys` shortcut? Optional — any clean O(n) method works!).",
+      "exampleInput": "dedupe_preserve_order([3, 1, 3, 2, 1, 4])",
+      "exampleOutput": "[3, 1, 2, 4]",
+      "starterCode": "def dedupe_preserve_order(items):\n    pass\n",
+      "testCases": [
+        { "description": "[3,1,3,2,1,4] -> [3,1,2,4]", "testCode": "assert dedupe_preserve_order([3, 1, 3, 2, 1, 4]) == [3, 1, 2, 4]" },
+        { "description": "strings", "testCode": "assert dedupe_preserve_order(['a', 'b', 'a']) == ['a', 'b']" }
+      ],
+      "hints": ["Maintain a `seen = set()` alongside a `result = []` list."],
+      "solution": "def dedupe_preserve_order(items):\n    seen = set()\n    result = []\n    for x in items:\n        if x not in seen:\n            seen.add(x)\n            result.append(x)\n    return result",
+      "explanation": "A companion `set` gives O(1) membership lookups, keeping total time O(n) while preserving insertion order."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Lists are ordered, mutable sequences written with `[]`.",
+      "`append(x)` is O(1); `pop()` removes from the end in O(1).",
+      "`list.sort()` mutates in place; `sorted(list)` returns a new list.",
+      "Use `.copy()` or `[:]` to clone a list instead of aliasing with `=`."
+    ],
+    "summaryCode": "arr = [3, 1, 2]\narr.append(4)\nsorted_arr = sorted(arr)"
+  }
+}

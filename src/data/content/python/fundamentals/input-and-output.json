@@ -1,0 +1,191 @@
+{
+  "title": "Input and Output in Python",
+  "subtitle": "Talking with users via print(), f-strings, and input() in console programs",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 12,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "Programs are much more fun when they talk back! Output (`print`) is how Python shows messages on your screen. Input (`input`) is how Python pauses and asks the user to type something on the keyboard.\n\nRemember one golden rule: `input()` ALWAYS gives you text (`str`), even if the user typed `42`!",
+  "realLifeExample": "At a ramen shop kiosk:\n- Screen asks (Output): 'How many bowls would you like?'\n- You type (Input): '2'\n- Screen replies (Output): 'Great! Preparing 2 bowls of Ichiraku Ramen.'",
+  "whyDoWeNeedIt": "Software needs to receive instructions, names, and numbers from humans (or files/APIs) and display clear, well-formatted answers back.",
+  "technicalExplanation": "`print(*objects, sep=' ', end='\\n')` writes string representations of objects to standard output (`sys.stdout`). `input(prompt='')` writes an optional prompt without a trailing newline, reads one line from standard input (`sys.stdin`), strips the trailing newline, and returns a `str`. Formatted string literals (`f\"...{expr}...\"`) introduced in Python 3.6 evaluate expressions inline with format specifiers like `:.2f`.",
+  "howDoesItWork": [
+    "`print()` converts each argument using `str()` and joins them with `sep` (default space), ending with `end` (default newline).",
+    "`input(prompt)` prints the prompt and waits until the user presses Enter.",
+    "Whatever the user typed is returned as a `str`.",
+    "Use f-strings `f\"Hello {name}\"` to blend variables cleanly into output text."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "name = input(\"Enter ninja name: \")\nprint(f\"Welcome, {name}!\", sep=\" \", end=\"\\n\")\nprint(\"A\", \"B\", \"C\", sep=\"-\")",
+    "parts": [
+      { "token": "input(prompt)", "meaning": "Displays prompt and returns user's typed line as a string." },
+      { "token": "f\"...{var}...\"", "meaning": "F-string embeds Python expressions directly inside string braces." },
+      { "token": "sep=\"-\"", "meaning": "Separator placed between multiple comma-separated items in print()." },
+      { "token": "end=\"\"", "meaning": "Replaces the default newline so the next print stays on the same line." }
+    ]
+  },
+  "playground": {
+    "starterCode": "# Add a name in the Custom Input box below before running!\n# (Or test print formatting directly)\nhero = \"Naruto\"\nmissions = 12\nrate = 94.567\nprint(f\"Hero: {hero} | Missions: {missions} | Success: {rate:.1f}%\")\nprint(\"Ready\", \"Set\", \"Code\", sep=\" -> \")"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Clean F-String Output",
+      "code": "ninja = \"Sakura\"\nlevel = 8\nprint(f\"{ninja} is currently level {level}.\")",
+      "expectedOutput": "Sakura is currently level 8.",
+      "lineByLine": [
+        "Line 1-2: Store string and integer variables.",
+        "Line 3: `f\"...\"` automatically inserts `{ninja}` and `{level}` into the sentence."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Custom Separators and Line Endings",
+      "code": "print(\"2026\", \"12\", \"09\", sep=\"-\")\nprint(\"Loading\", end=\"...\")\nprint(\"Done!\")",
+      "expectedOutput": "2026-12-09\nLoading...Done!",
+      "lineByLine": [
+        "Line 1: `sep=\"-\"` joins the three strings with hyphens instead of spaces.",
+        "Line 2: `end=\"...\"` prevents moving to a new line, so `Done!` prints right after `...`."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Formatted Receipt Summary",
+      "code": "item = \"Chakra Scroll\"\nprice = 149.5\nqty = 3\ntotal = price * qty\n\nprint(f\"{'Item':<15} {'Qty':>3} {'Total':>8}\")\nprint(f\"{item:<15} {qty:>3} {total:>8.2f}\")",
+      "expectedOutput": "Item            Qty    Total\nChakra Scroll     3   448.50",
+      "lineByLine": [
+        "Line 6: `<15` left-aligns in 15 chars; `>3` right-aligns in 3 chars.",
+        "Line 7: `>8.2f` right-aligns a float in 8 chars with exactly 2 decimal places."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "Standard Input & Output Stream",
+    "steps": [
+      { "label": "Keyboard / stdin", "detail": "User types '25' + Enter" },
+      { "label": "input()", "detail": "Returns string '25' (str)" },
+      { "label": "Program Logic", "detail": "Formats message with f-string" },
+      { "label": "print() -> stdout", "detail": "Displays formatted text on screen" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Doing math directly on input() without converting to int/float",
+      "whyWrong": "`input()` always returns a `str`. Multiplying a string by a number repeats text instead of doing arithmetic, or adding raises TypeError.",
+      "wrongCode": "age = \"20\"\nprint(age + 5)  # TypeError!",
+      "correctCode": "age = int(\"20\")\nprint(age + 5)  # 25"
+    },
+    {
+      "title": "Forgetting the `f` prefix before quotes in an f-string",
+      "whyWrong": "Without the `f` before `\"...\"`, Python treats `{name}` as literal curly-brace text.",
+      "wrongCode": "name = \"Lee\"\nprint(\"Hello {name}\")",
+      "correctCode": "name = \"Lee\"\nprint(f\"Hello {name}\")"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What data type does `input()` always return in Python 3?",
+      "answer": "`str` (string), regardless of whether the user typed digits, decimals, or words."
+    },
+    {
+      "question": "What are the default values of `sep` and `end` in `print()`?",
+      "answer": "`sep` defaults to a single space `' '`, and `end` defaults to a newline `'\\n'`."
+    },
+    {
+      "question": "Why are f-strings preferred over `%` formatting and `.format()`?",
+      "answer": "F-strings are faster at runtime, cleaner to read, and allow arbitrary Python expressions directly inside `{}`."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "io-e1",
+      "difficulty": "Easy",
+      "title": "Greet User from Input",
+      "description": "Read a name using `input()` and print `Hello, <name>!`.",
+      "exampleInput": "Naruto",
+      "exampleOutput": "Hello, Naruto!",
+      "starterCode": "name = input()\n# Print greeting\n",
+      "testCases": [
+        { "description": "Greets Naruto", "input": "Naruto", "expectedOutput": "Hello, Naruto!" },
+        { "description": "Greets Luffy", "input": "Luffy", "expectedOutput": "Hello, Luffy!" }
+      ],
+      "hints": ["Use `print(f\"Hello, {name}!\")`."],
+      "solution": "name = input()\nprint(f\"Hello, {name}!\")",
+      "explanation": "Reads one line from stdin into `name` and formats the greeting using an f-string."
+    },
+    {
+      "id": "io-e2",
+      "difficulty": "Easy",
+      "title": "Join Words with Hyphens",
+      "description": "Print the words `Red`, `Green`, and `Blue` on one line separated by `|` using `sep`.",
+      "exampleInput": "(none)",
+      "exampleOutput": "Red|Green|Blue",
+      "starterCode": "print(\"Red\", \"Green\", \"Blue\")",
+      "testCases": [
+        { "description": "Uses sep='|'", "expectedOutput": "Red|Green|Blue" }
+      ],
+      "hints": ["Pass `sep=\"|\"` to `print()`."],
+      "solution": "print(\"Red\", \"Green\", \"Blue\", sep=\"|\")",
+      "explanation": "The `sep` keyword argument controls what goes between positional arguments."
+    },
+    {
+      "id": "io-m1",
+      "difficulty": "Medium",
+      "title": "Two-Line Sum Calculator",
+      "description": "Read two whole numbers on separate lines using `input()`, convert them to `int`, and print `Sum: <total>`.",
+      "exampleInput": "12\n8",
+      "exampleOutput": "Sum: 20",
+      "starterCode": "a = int(input())\nb = int(input())\n# Print Sum: <total>\n",
+      "testCases": [
+        { "description": "12 + 8 = 20", "input": "12\n8", "expectedOutput": "Sum: 20" },
+        { "description": "-5 + 15 = 10", "input": "-5\n15", "expectedOutput": "Sum: 10" }
+      ],
+      "hints": ["Add `a + b` and format with `f\"Sum: {a + b}\"`."],
+      "solution": "a = int(input())\nb = int(input())\nprint(f\"Sum: {a + b}\")",
+      "explanation": "`int(input())` converts each stdin string to an integer before addition."
+    },
+    {
+      "id": "io-m2",
+      "difficulty": "Medium",
+      "title": "Format Price to Two Decimals",
+      "description": "Write a function `format_price(amount)` that returns a string rounded to exactly 2 decimal places prefixed with `$` (e.g., `12.5` -> `'$12.50'`).",
+      "exampleInput": "format_price(12.5)",
+      "exampleOutput": "$12.50",
+      "starterCode": "def format_price(amount):\n    pass\n",
+      "testCases": [
+        { "description": "12.5 -> $12.50", "testCode": "assert format_price(12.5) == '$12.50'" },
+        { "description": "7 -> $7.00", "testCode": "assert format_price(7) == '$7.00'" }
+      ],
+      "hints": ["Use f-string format specifier `f\"${amount:.2f}\"`."],
+      "solution": "def format_price(amount):\n    return f\"${amount:.2f}\"",
+      "explanation": "`:.2f` formats any int or float with 2 fixed decimal digits."
+    },
+    {
+      "id": "io-c1",
+      "difficulty": "Challenging",
+      "title": "Single-Line Progress Bar",
+      "description": "Write a function `progress_bar(percent)` (for multiples of 10 from 0 to 100) that returns a 10-slot bar like `'[###-------] 30%'` for `30`.",
+      "exampleInput": "progress_bar(30)",
+      "exampleOutput": "[###-------] 30%",
+      "starterCode": "def progress_bar(percent):\n    pass\n",
+      "testCases": [
+        { "description": "30% bar", "testCode": "assert progress_bar(30) == '[###-------] 30%'" },
+        { "description": "100% bar", "testCode": "assert progress_bar(100) == '[##########] 100%'" },
+        { "description": "0% bar", "testCode": "assert progress_bar(0) == '[----------] 0%'" }
+      ],
+      "hints": ["`filled = percent // 10`, `empty = 10 - filled`, then repeat `'#'` and `'-'`."],
+      "solution": "def progress_bar(percent):\n    filled = percent // 10\n    empty = 10 - filled\n    return f\"[{'#' * filled}{'-' * empty}] {percent}%\"",
+      "explanation": "Combines string repetition with f-string formatting to build clean CLI status bars."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "`print(*args, sep=' ', end='\\n')` sends formatted output to the console.",
+      "`input()` always returns a `str`; wrap in `int()` or `float()` for numbers.",
+      "F-strings (`f\"{val:.2f}\"`) are the cleanest way to format output."
+    ],
+    "summaryCode": "name = input(\"Name: \")\nprint(f\"Hi {name}!\", end=\"\\n\")"
+  }
+}

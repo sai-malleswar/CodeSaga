@@ -1,0 +1,200 @@
+{
+  "title": "Simple Linear Regression",
+  "subtitle": "Drawing the single best-fitting straight line through data points to predict continuous numbers",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 18,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "Simple Linear Regression finds the straight line `y = m*x + b` that comes closest to passing through a scatter of data points. Once you have that line, you can plug in any new `x` (like hours studied) and predict `y` (exam score)!",
+  "realLifeExample": "Suppose you track how many hours you study (`x`) and your math score (`y`): 1h -> 40, 2h -> 55, 3h -> 70, 4h -> 85. Your brain notices the straight-line trend (+15 points per hour starting from 25) and predicts that 5 hours of study will score around **100**!",
+  "whyDoWeNeedIt": "It is the foundational supervised learning algorithm: fast, 100% interpretable (you know the exact effect of +1 unit of `x`), and the stepping stone to Ridge, Lasso, Logistic Regression, and Neural Network linear layers.",
+  "technicalExplanation": "Simple Linear Regression models a continuous target `y` as an affine function of one predictor `x`: `y_hat = w * x + b`, minimizing the **Ordinary Least Squares (OLS)** Residual Sum of Squares `sum((y_i - y_hat_i)^2)`. Closed-form solution: `w = cov(x, y) / var(x) = sum((x_i - mean_x)(y_i - mean_y)) / sum((x_i - mean_x)^2)` and `b = mean_y - w * mean_x`.",
+  "howDoesItWork": [
+    "Compute the means `x_mean` and `y_mean` of the training data.",
+    "Measure how `x` and `y` move together (covariance numerator) divided by how spread out `x` is (variance denominator) to get slope `w`.",
+    "Compute intercept `b = y_mean - w * x_mean` so the line passes through `(x_mean, y_mean)`.",
+    "Predict new values via `y_hat = w * x_new + b` and evaluate error using RMSE or R-squared."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "# Closed-form Ordinary Least Squares (pure Python)\nmx = sum(X) / len(X)\nmy = sum(y) / len(y)\nw = sum((xi - mx) * (yi - my) for xi, yi in zip(X, y)) / sum((xi - mx) ** 2 for xi in X)\nb = my - w * mx",
+    "parts": [
+      { "token": "w (slope)", "meaning": "Change in predicted `y` when `x` increases by 1 unit." },
+      { "token": "b (intercept)", "meaning": "Predicted value of `y` when `x == 0`." },
+      { "token": "y_hat = w * x + b", "meaning": "Prediction equation on unseen inputs." }
+    ]
+  },
+  "mlDetails": {
+    "mathematicalIntuition": "Minimizes Sum of Squared Residuals RSS = sum((y_i - (w*x_i + b))^2). Taking partial derivatives wrt w and b and setting to 0 yields the closed-form OLS formulas.",
+    "assumptions": "Linearity between X and y, Independence of errors, Homoscedasticity (constant error variance), Normality of residuals, No extreme outliers.",
+    "useCases": "Predicting sales from ad spend, house price from square footage, battery drain from screen-on time.",
+    "advantages": [
+      "O(n) training in closed form — instant even on large tabular data.",
+      "Zero hyperparameters in vanilla OLS; completely interpretable coefficients.",
+      "Great baseline before trying complex tree or neural models."
+    ],
+    "disadvantages": [
+      "Cannot capture non-linear curves without polynomial features.",
+      "Very sensitive to outliers because errors are squared.",
+      "Extrapolating far outside training range can be wildly inaccurate."
+    ],
+    "hyperparameters": "Vanilla OLS (`LinearRegression` in sklearn): `fit_intercept=True`. Regularized variants add `alpha` (L1/L2 penalty)."
+  },
+  "playground": {
+    "starterCode": "def fit_ols(X, y):\n    mx = sum(X) / len(X)\n    my = sum(y) / len(y)\n    num = sum((xi - mx) * (yi - my) for xi, yi in zip(X, y))\n    den = sum((xi - mx) ** 2 for xi in X)\n    w = num / den\n    b = my - w * mx\n    return w, b\n\nhours = [1, 2, 3, 4, 5]\nscores = [42, 54, 71, 84, 98]\nw, b = fit_ols(hours, scores)\nprint(f\"Line: y = {w:.2f}x + {b:.2f}\")\nprint(\"Prediction for 6 hours:\", round(w * 6 + b, 2))"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Making a Prediction from Learned Weights",
+      "code": "w = 14.2\nb = 27.2\nhours_studied = 4.5\npredicted_score = w * hours_studied + b\nprint(\"Predicted score:\", round(predicted_score, 1))",
+      "expectedOutput": "Predicted score: 91.1",
+      "lineByLine": [
+        "Multiplies input feature by slope `w` and adds baseline intercept `b`."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Pure-Python OLS + R-Squared Evaluation",
+      "code": "X = [1, 2, 3, 4]\ny = [3, 5, 7, 9]\nmx, my = sum(X)/len(X), sum(y)/len(y)\nw = sum((a-mx)*(b-my) for a,b in zip(X,y)) / sum((a-mx)**2 for a in X)\nb = my - w * mx\npreds = [w*xi + b for xi in X]\nss_res = sum((yi - pi)**2 for yi, pi in zip(y, preds))\nss_tot = sum((yi - my)**2 for yi in y)\nr2 = 1 - ss_res / ss_tot\nprint(f\"w={w}, b={b}, R2={r2}\")",
+      "expectedOutput": "w=2.0, b=1.0, R2=1.0",
+      "lineByLine": [
+        "`R2 = 1.0` means the straight line explains 100% of variance in `y`."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Scikit-Learn Public Dataset Example (Google Colab Ready)",
+      "code": "# Run in Google Colab:\nfrom sklearn.datasets import fetch_california_housing\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import root_mean_squared_error, r2_score\n\ndata = fetch_california_housing()\nX = data.data[:, [0]]  # MedInc (single feature)\ny = data.target\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)\nmodel = LinearRegression().fit(X_tr, y_tr)\npreds = model.predict(X_te)\nprint(\"Slope:\", model.coef_[0], \"R2:\", r2_score(y_te, preds))",
+      "expectedOutput": "Slope: ~0.419  R2: ~0.459",
+      "lineByLine": [
+        "Uses California Housing dataset to predict home prices from median income using `LinearRegression`."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "Closed-Form Ordinary Least Squares Pipeline",
+    "steps": [
+      { "label": "Compute Means", "detail": "mean(X), mean(y)" },
+      { "label": "Slope w", "detail": "Cov(X, y) / Var(X)" },
+      { "label": "Intercept b", "detail": "mean(y) - w * mean(X)" },
+      { "label": "Predict", "detail": "y_hat = w * x + b" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Passing a 1D list instead of 2D matrix to Scikit-Learn `.fit(X, y)`",
+      "whyWrong": "Scikit-Learn expects `X` to have shape `(n_samples, n_features)`. Passing `[1, 2, 3]` raises `ValueError: Expected 2D array, got 1D array instead`.",
+      "wrongCode": "model.fit([1, 2, 3], [2, 4, 6])",
+      "correctCode": "model.fit([[1], [2], [3]], [2, 4, 6])"
+    },
+    {
+      "title": "Assuming correlation proves causation",
+      "whyWrong": "A high `R^2` only shows linear association in historical data, not that changing `x` directly causes `y` to change.",
+      "wrongCode": "# 'Ice cream sales linearly predict shark attacks -> ban ice cream!'",
+      "correctCode": "# Check confounding variables (summer heat drives both!)"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Why does OLS square the errors `(y - y_hat)^2` instead of taking absolute values?",
+      "answer": "Squaring makes errors positive, penalizes large errors more strongly, and makes the loss smooth and differentiable everywhere — yielding a unique closed-form global minimum."
+    },
+    {
+      "question": "How do outliers affect Simple Linear Regression?",
+      "answer": "Because residuals are squared, a single extreme outlier pulls the fitted line disproportionately toward itself, distorting slope and intercept."
+    },
+    {
+      "question": "When would you choose Gradient Descent over the Normal Equation / closed form?",
+      "answer": "When you have huge datasets with tens of thousands of features (`p`), inverting a `p x p` matrix (`O(p^3)`) is too slow/memory-heavy, whereas Gradient Descent scales linearly."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "slr-e1",
+      "difficulty": "Easy",
+      "title": "Linear Prediction Helper",
+      "description": "Write `predict_batch(X, w, b)` returning `[w * x + b for x in X]`.",
+      "exampleInput": "predict_batch([1, 2, 3], 2.5, 1.0)",
+      "exampleOutput": "[3.5, 6.0, 8.5]",
+      "starterCode": "def predict_batch(X, w, b):\n    pass\n",
+      "testCases": [
+        { "description": "[1,2,3], 2.5, 1.0", "testCode": "assert predict_batch([1, 2, 3], 2.5, 1.0) == [3.5, 6.0, 8.5]" }
+      ],
+      "hints": ["Use list comprehension `[w * x + b for x in X]`."],
+      "solution": "def predict_batch(X, w, b):\n    return [w * x + b for x in X]",
+      "explanation": "Applies the affine prediction formula to each sample."
+    },
+    {
+      "id": "slr-e2",
+      "difficulty": "Easy",
+      "title": "Compute Mean Squared Error (MSE)",
+      "description": "Write `mse(y_true, y_pred)` returning `sum((a - b)**2 for a, b in zip(y_true, y_pred)) / len(y_true)`.",
+      "exampleInput": "mse([3, 5], [2, 5])",
+      "exampleOutput": "0.5",
+      "starterCode": "def mse(y_true, y_pred):\n    pass\n",
+      "testCases": [
+        { "description": "mse([3,5], [2,5]) == 0.5", "testCode": "assert abs(mse([3, 5], [2, 5]) - 0.5) < 1e-9" }
+      ],
+      "hints": ["Average squared differences across paired elements."],
+      "solution": "def mse(y_true, y_pred):\n    return sum((yt - yp) ** 2 for yt, yp in zip(y_true, y_pred)) / len(y_true)",
+      "explanation": "Measures average squared deviation between predictions and targets."
+    },
+    {
+      "id": "slr-m1",
+      "difficulty": "Medium",
+      "title": "Closed-Form OLS Fit",
+      "description": "Write `fit_ols(X, y)` returning `(w, b)` using the closed-form Ordinary Least Squares formulas.",
+      "exampleInput": "fit_ols([1, 2, 3], [5, 8, 11])",
+      "exampleOutput": "(3.0, 2.0)",
+      "starterCode": "def fit_ols(X, y):\n    pass\n",
+      "testCases": [
+        { "description": "y = 3x + 2", "testCode": "w, b = fit_ols([1, 2, 3], [5, 8, 11])\nassert abs(w - 3.0) < 1e-9 and abs(b - 2.0) < 1e-9" }
+      ],
+      "hints": ["Compute `mx, my`, then `w = cov / var`, then `b = my - w * mx`."],
+      "solution": "def fit_ols(X, y):\n    mx = sum(X) / len(X)\n    my = sum(y) / len(y)\n    num = sum((xi - mx) * (yi - my) for xi, yi in zip(X, y))\n    den = sum((xi - mx) ** 2 for xi in X)\n    w = num / den\n    b = my - w * mx\n    return w, b",
+      "explanation": "Analytically minimizes residual sum of squares in one O(n) pass."
+    },
+    {
+      "id": "slr-m2",
+      "difficulty": "Medium",
+      "title": "Compute R-Squared Score",
+      "description": "Write `r2_score(y_true, y_pred)` returning `1 - SS_res / SS_tot`.",
+      "exampleInput": "r2_score([2, 4, 6], [2, 4, 6])",
+      "exampleOutput": "1.0",
+      "starterCode": "def r2_score(y_true, y_pred):\n    pass\n",
+      "testCases": [
+        { "description": "Perfect predictions -> 1.0", "testCode": "assert abs(r2_score([2, 4, 6], [2, 4, 6]) - 1.0) < 1e-9" },
+        { "description": "Mean baseline -> 0.0", "testCode": "assert abs(r2_score([2, 4, 6], [4, 4, 4]) - 0.0) < 1e-9" }
+      ],
+      "hints": ["`ss_res = sum((a - b)**2 ...)`, `mean_y = sum(y_true)/len(y_true)`, `ss_tot = sum((a - mean_y)**2 ...)`."],
+      "solution": "def r2_score(y_true, y_pred):\n    my = sum(y_true) / len(y_true)\n    ss_res = sum((yt - yp) ** 2 for yt, yp in zip(y_true, y_pred))\n    ss_tot = sum((yt - my) ** 2 for yt in y_true)\n    return 1.0 - (ss_res / ss_tot)",
+      "explanation": "Compares model error against simply predicting the target mean every time."
+    },
+    {
+      "id": "slr-c1",
+      "difficulty": "Challenging",
+      "title": "Leave-One-Out Cross-Validation RMSE",
+      "description": "Write `loocv_rmse(X, y)` that trains OLS on every `n-1` subset, predicts the left-out point, and returns the overall RMSE across all `n` left-out predictions.",
+      "exampleInput": "loocv_rmse([1, 2, 3, 4], [3, 5, 7, 9])",
+      "exampleOutput": "0.0",
+      "starterCode": "import math\n\ndef loocv_rmse(X, y):\n    pass\n",
+      "testCases": [
+        { "description": "Exact line -> 0.0 RMSE", "testCode": "assert abs(loocv_rmse([1, 2, 3, 4], [3, 5, 7, 9])) < 1e-9" },
+        { "description": "Noisy points > 0", "testCode": "err = loocv_rmse([1, 2, 3, 4], [2, 5, 6, 9]); assert 0.5 < err < 2.0" }
+      ],
+      "hints": ["For each index `i`, fit OLS on `X[:i]+X[i+1:]` and predict `X[i]`."],
+      "solution": "import math\n\ndef loocv_rmse(X, y):\n    sq_errs = []\n    for i in range(len(X)):\n        X_tr = X[:i] + X[i+1:]\n        y_tr = y[:i] + y[i+1:]\n        mx, my = sum(X_tr)/len(X_tr), sum(y_tr)/len(y_tr)\n        w = sum((a-mx)*(b-my) for a,b in zip(X_tr,y_tr)) / sum((a-mx)**2 for a in X_tr)\n        b = my - w * mx\n        pred = w * X[i] + b\n        sq_errs.append((y[i] - pred) ** 2)\n    return math.sqrt(sum(sq_errs) / len(sq_errs))",
+      "explanation": "Evaluates true out-of-sample generalization error on small datasets via Leave-One-Out CV."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Model equation: `y_hat = w * x + b`.",
+      "OLS minimizes Sum of Squared Residuals.",
+      "Sensitive to outliers; assumes linear relationship."
+    ],
+    "summaryCode": "w = cov(X, y) / var(X)\nb = mean(y) - w * mean(X)"
+  }
+}

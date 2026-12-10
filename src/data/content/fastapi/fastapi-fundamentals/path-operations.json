@@ -1,0 +1,190 @@
+{
+  "title": "HTTP Methods and Path Operations",
+  "subtitle": "Mapping GET, POST, PUT, PATCH, and DELETE routes cleanly to Python functions",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 14,
+  "language": "python",
+  "playgroundMode": "colab-guide",
+  "whatIsIt": "In REST APIs, every URL (like `/missions`) can accept different actions called **HTTP methods** — reading data (`GET`), creating new data (`POST`), replacing/updating data (`PUT`/`PATCH`), or deleting data (`DELETE`).\n\nIn FastAPI, a **path operation** connects a URL path + HTTP method decorator (like `@app.post(\"/missions\")`) straight to a Python function!",
+  "realLifeExample": "Think of managing a Demon Slayer Guild board at `/missions`:\n- `GET /missions` -> Read all posted missions\n- `POST /missions` -> Pin a brand-new mission\n- `PATCH /missions/5` -> Mark mission #5 as completed\n- `DELETE /missions/5` -> Remove mission #5 from the board",
+  "whyDoWeNeedIt": "Using proper HTTP methods makes your API predictable for frontends, mobile apps, browsers, and automated OpenAPI tools — instead of inventing messy URLs like `/getMission`, `/createMission`, `/deleteMissionById`.",
+  "technicalExplanation": "FastAPI exposes route decorators matching HTTP verbs: `@app.get`, `@app.post`, `@app.put`, `@app.patch`, `@app.delete` (plus `options`, `head`, `trace`). **Route order matters**: FastAPI evaluates paths in top-to-bottom registration order, so fixed literal paths like `/users/me` MUST be declared before dynamic parameterized paths like `/users/{user_id}`.",
+  "howDoesItWork": [
+    "Choose the URL resource path (plural nouns like `/users`, `/books/{book_id}`).",
+    "Attach the matching HTTP verb decorator (`@app.get`, `@app.post`, etc.) above your function.",
+    "Order static paths (`/users/me`) BEFORE dynamic paths (`/users/{id}`) so `'me'` isn't captured as an ID.",
+    "Set appropriate HTTP status codes (e.g., `status_code=201` on `POST` creation)."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "@app.get(\"/items\")\ndef list_items(): ...\n\n@app.post(\"/items\", status_code=201)\ndef create_item(item: Item): ...\n\n@app.delete(\"/items/{item_id}\", status_code=204)\ndef delete_item(item_id: int): ...",
+    "parts": [
+      { "token": "@app.get / @app.post", "meaning": "Binds HTTP verb + URL path to the Python handler." },
+      { "token": "status_code=201", "meaning": "Overrides default 200 OK with 201 Created for POST endpoints." },
+      { "token": "Route order", "meaning": "Static routes must appear above dynamic `{param}` routes." }
+    ]
+  },
+  "playground": {
+    "starterCode": "from fastapi import FastAPI, status\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Mission(BaseModel):\n    title: str\n    rank: str = \"D\"\n\nmissions = [{\"id\": 1, \"title\": \"Patrol Mt. Sagiri\", \"rank\": \"C\"}]\n\n@app.get(\"/missions\")\ndef get_missions():\n    return missions\n\n@app.post(\"/missions\", status_code=status.HTTP_201_CREATED)\ndef add_mission(m: Mission):\n    new_item = {\"id\": len(missions) + 1, **m.model_dump()}\n    missions.append(new_item)\n    return new_item\n\n@app.delete(\"/missions/{mission_id}\")\ndef remove_mission(mission_id: int):\n    return {\"deleted_id\": mission_id}"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "GET and POST Path Operations",
+      "code": "from fastapi import FastAPI\n\napp = FastAPI()\nnotes = []\n\n@app.get(\"/notes\")\ndef list_notes():\n    return {\"notes\": notes}\n\n@app.post(\"/notes\", status_code=201)\ndef add_note(text: str):\n    notes.append(text)\n    return {\"added\": text}",
+      "expectedOutput": "GET /notes lists notes; POST /notes?text=Hi returns HTTP 201.",
+      "lineByLine": [
+        "`@app.get` handles read requests.",
+        "`@app.post(..., status_code=201)` handles creation and returns 201 Created."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Correct Route Ordering (/users/me before /users/{user_id})",
+      "code": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/users/me\")\ndef read_current_user():\n    return {\"user\": \"current_authenticated_user\"}\n\n@app.get(\"/users/{user_id}\")\ndef read_user(user_id: str):\n    return {\"user_id\": user_id}",
+      "expectedOutput": "GET /users/me matches read_current_user() instead of treating 'me' as user_id.",
+      "lineByLine": [
+        "Because routes are matched top-down, `/users/me` MUST come first."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "PUT vs PATCH Resource Update",
+      "code": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\ndb = {1: {\"name\": \"Tanjiro\", \"rank\": \"Mizunoto\"}}\n\nclass PartialUpdate(BaseModel):\n    name: str | None = None\n    rank: str | None = None\n\n@app.patch(\"/slayers/{sid}\")\ndef patch_slayer(sid: int, patch: PartialUpdate):\n    updates = patch.model_dump(exclude_unset=True)\n    db[sid].update(updates)\n    return db[sid]",
+      "expectedOutput": "PATCH /slayers/1 {\"rank\": \"Kinoe\"} updates ONLY rank while keeping name=\"Tanjiro\".",
+      "lineByLine": [
+        "`exclude_unset=True` extracts only fields actually sent in the JSON payload — the secret to clean PATCH endpoints!"
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "table",
+    "title": "REST HTTP Methods in FastAPI",
+    "headers": ["HTTP Method", "Decorator", "Purpose", "Idempotent?"],
+    "rows": [
+      ["GET", "@app.get", "Read resource(s)", "Yes (safe)"],
+      ["POST", "@app.post", "Create new resource", "No"],
+      ["PUT", "@app.put", "Full replacement update", "Yes"],
+      ["PATCH", "@app.patch", "Partial field update", "Usually"],
+      ["DELETE", "@app.delete", "Remove resource", "Yes"]
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Registering `/users/{user_id}` BEFORE `/users/me`",
+      "whyWrong": "FastAPI checks routes in order! `/users/{user_id}` matches `/users/me` with `user_id = 'me'`, so `/users/me` is never reached (or returns 422 if `user_id: int`).",
+      "wrongCode": "@app.get(\"/users/{user_id}\")\ndef by_id(user_id: int): ...\n\n@app.get(\"/users/me\")  # Unreachable / 422 error!",
+      "correctCode": "@app.get(\"/users/me\")\ndef me(): ...\n\n@app.get(\"/users/{user_id}\")\ndef by_id(user_id: int): ..."
+    },
+    {
+      "title": "Using `GET` endpoints to delete or mutate database rows",
+      "whyWrong": "HTTP GET must be safe and read-only. Web crawlers, browser prefetchers, and caches hit GET links automatically — mutating on GET causes accidental data loss!",
+      "wrongCode": "@app.get(\"/delete-user/{id}\")  # Dangerous!",
+      "correctCode": "@app.delete(\"/users/{id}\")"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What is the difference between `PUT` and `PATCH`?",
+      "answer": "`PUT` replaces the entire resource representation (missing fields reset or fail validation), whereas `PATCH` applies a partial update using only the supplied fields (`model.model_dump(exclude_unset=True)`)."
+    },
+    {
+      "question": "Why does route declaration order matter in FastAPI?",
+      "answer": "FastAPI evaluates path operations sequentially from first defined to last. Static paths like `/items/latest` must precede parameterized paths like `/items/{item_id}`."
+    },
+    {
+      "question": "What does 'idempotent' mean in REST APIs?",
+      "answer": "Calling the same request multiple times produces the exact same server state as calling it once. `GET`, `PUT`, and `DELETE` are idempotent; `POST` is typically non-idempotent because repeating it creates duplicate resources."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "po-e1",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Choose HTTP Method for Creation",
+      "description": "Which FastAPI decorator and status code best represent creating a new user account?",
+      "options": [
+        "@app.get('/users', status_code=200)",
+        "@app.post('/users', status_code=201)",
+        "@app.delete('/users', status_code=204)",
+        "@app.put('/users', status_code=404)"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Creation uses POST and 201 Created."],
+      "explanation": "`POST` creates new resources and `201 Created` communicates creation clearly."
+    },
+    {
+      "id": "po-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Static vs Dynamic Route Order",
+      "description": "You have `@app.get('/books/{book_id}')` (where `book_id: int`) defined on line 5 and `@app.get('/books/featured')` on line 10. What happens when a client calls `GET /books/featured`?",
+      "options": [
+        "It returns featured books cleanly",
+        "FastAPI tries to parse `'featured'` as `book_id: int` and returns 422 Validation Error",
+        "FastAPI merges both functions",
+        "Uvicorn crashes on startup"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Line 5 matches first!"],
+      "explanation": "`/books/{book_id}` matches first, attempts `int('featured')`, and raises a 422 error."
+    },
+    {
+      "id": "po-m1",
+      "difficulty": "Medium",
+      "type": "Conceptual MCQ",
+      "title": "Partial Update Helper in Pydantic v2",
+      "description": "When implementing a `@app.patch` handler in FastAPI + Pydantic v2, which method extracts ONLY the fields the client actually sent in JSON?",
+      "options": [
+        "payload.model_dump()",
+        "payload.model_dump(exclude_unset=True)",
+        "payload.model_json_schema()",
+        "payload.copy(deep=True)"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["You want to skip fields that just fell back to default `None`."],
+      "explanation": "`exclude_unset=True` ignores default values so omitted fields don't overwrite stored values with `None`."
+    },
+    {
+      "id": "po-m2",
+      "difficulty": "Medium",
+      "type": "Scenario Analysis",
+      "title": "RESTful Resource Naming",
+      "description": "Which set of endpoints follows clean REST conventions?",
+      "options": [
+        "GET /getOrders, POST /createNewOrder, GET /deleteOrder?id=3",
+        "GET /orders, POST /orders, PATCH /orders/3, DELETE /orders/3",
+        "POST /orders/read, PUT /orders/create, GET /orders/remove/3",
+        "GET /order_list_all, POST /do_order"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Use plural nouns for URLs and HTTP verbs for actions."],
+      "explanation": "REST pairs plural resource nouns (`/orders`) with standard HTTP methods."
+    },
+    {
+      "id": "po-c1",
+      "difficulty": "Challenging",
+      "type": "Scenario Analysis",
+      "title": "Handling HTTP 204 No Content on DELETE",
+      "description": "In FastAPI, if you declare `@app.delete('/items/{id}', status_code=204)` and return `Response(status_code=204)` vs returning `{'ok': True}`, why is returning a JSON body on 204 problematic?",
+      "options": [
+        "HTTP 204 No Content MUST NOT include a response body; ASGI servers reject or warn on non-empty bodies with 204",
+        "204 only works on GET requests",
+        "FastAPI converts 204 into 500 automatically",
+        "JSON dicts cannot be returned from DELETE decorators"
+      ],
+      "correctOptionIndex": 0,
+      "hints": ["RFC 9110 forbids a message body in 204 No Content responses."],
+      "explanation": "Return `None` or `Response(status_code=204)` for 204 endpoints so no response body bytes are emitted."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "HTTP verbs map to `@app.get`, `@app.post`, `@app.put`, `@app.patch`, `@app.delete`.",
+      "Always place fixed routes (`/users/me`) above parameterized routes (`/users/{id}`).",
+      "Use `model.model_dump(exclude_unset=True)` for clean `PATCH` updates."
+    ],
+    "summaryCode": "@app.get(\"/users/me\")\ndef me(): ...\n@app.get(\"/users/{uid}\")\ndef user(uid: int): ..."
+  }
+}

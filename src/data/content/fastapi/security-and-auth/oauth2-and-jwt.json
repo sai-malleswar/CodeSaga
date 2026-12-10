@@ -1,0 +1,182 @@
+{
+  "title": "OAuth2 Password Flow and JWT Tokens",
+  "subtitle": "Stateless authentication in FastAPI using Bearer JWT tokens and OAuth2PasswordBearer",
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 20,
+  "language": "python",
+  "playgroundMode": "colab-guide",
+  "whatIsIt": "When a user logs in once with their username and password, you don't want them to re-type their password on every single API click — and you don't want your server storing millions of login sessions in RAM either!\n\nA **JWT (JSON Web Token)** is a tamper-proof signed digital pass. After verifying their password at `/token`, your FastAPI server hands the user a signed JWT pass. On future requests, they show that pass in the `Authorization: Bearer <token>` header, and FastAPI verifies the signature in microseconds!",
+  "realLifeExample": "Entering an anime festival:\n1. At the ticket booth (`/token`), you show your ID & ticket (username + password).\n2. The booth stamps a glowing holographic wristband (**JWT** containing `user_id` and expiration time `exp`, signed with a secret seal).\n3. At every stage gate (`/profile`, `/orders`), guards simply check the wristband's secret seal (`Depends(get_current_user)`) without calling the ticket booth database every time!",
+  "whyDoWeNeedIt": "Stateless JWT authentication scales effortlessly across multiple API servers/containers (no shared session store needed), integrates directly with Swagger UI's 'Authorize' padlock button, and cleanly separates authentication from route logic.",
+  "technicalExplanation": "FastAPI's `OAuth2PasswordBearer(tokenUrl=\"token\")` extracts the `Bearer <token>` from the `Authorization` header (returning 401 if missing) and registers OAuth2 security in OpenAPI. A JWT has three Base64URL parts (`header.payload.signature`) signed with HMAC-SHA256 (`HS256`) or RSA (`RS256`). Note: JWT payloads are **encoded, NOT encrypted** — anyone can decode them, so never put passwords or secrets inside claims!",
+  "howDoesItWork": [
+    "Client sends `username` & `password` as form data (`OAuth2PasswordRequestForm`) to `POST /token`.",
+    "Server verifies the hashed password against the database using `pwd_context.verify(...)`.",
+    "Server creates a signed JWT containing `{\"sub\": username, \"exp\": expiry}` and returns `{\"access_token\": jwt, \"token_type\": \"bearer\"}`.",
+    "On protected routes, `oauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")` extracts the token, and `get_current_user` decodes/verifies the signature and expiration."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "from fastapi import Depends\nfrom fastapi.security import OAuth2PasswordBearer\n\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\n\n@app.get(\"/users/me\")\ndef read_me(token: Annotated[str, Depends(oauth2_scheme)]):\n    return {\"token\": token}",
+    "parts": [
+      { "token": "OAuth2PasswordBearer", "meaning": "Extracts `Authorization: Bearer <token>` and enables Swagger's Authorize lock." },
+      { "token": "tokenUrl=\"token\"", "meaning": "Relative login endpoint where clients exchange credentials for a token." },
+      { "token": "exp claim", "meaning": "Expiration timestamp so stolen tokens cannot live forever." }
+    ]
+  },
+  "playground": {
+    "starterCode": "# Install locally: pip install \"fastapi[standard]\" pyjwt\nfrom datetime import datetime, timedelta, timezone\nfrom typing import Annotated\nimport jwt\nfrom fastapi import Depends, FastAPI, HTTPException, status\nfrom fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm\n\nSECRET_KEY = \"change-me-in-env-32-chars-minimum!\"\nALGORITHM = \"HS256\"\n\napp = FastAPI()\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\n\ndef create_access_token(sub: str, minutes: int = 30):\n    exp = datetime.now(timezone.utc) + timedelta(minutes=minutes)\n    return jwt.encode({\"sub\": sub, \"exp\": exp}, SECRET_KEY, algorithm=ALGORITHM)\n\n@app.post(\"/token\")\ndef login(form: Annotated[OAuth2PasswordRequestForm, Depends()]):\n    # In real apps, verify hashed password against your DB!\n    if form.username != \"tanjiro\" or form.password != \"water123\":\n        raise HTTPException(status_code=401, detail=\"Invalid credentials\")\n    return {\"access_token\": create_access_token(form.username), \"token_type\": \"bearer\"}\n\ndef get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n        return payload[\"sub\"]\n    except jwt.PyJWTError:\n        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=\"Invalid or expired token\")\n\n@app.get(\"/me\")\ndef me(username: Annotated[str, Depends(get_current_user)]):\n    return {\"authenticated_as\": username}"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Wiring OAuth2PasswordBearer to Swagger UI",
+      "code": "from typing import Annotated\nfrom fastapi import Depends, FastAPI\nfrom fastapi.security import OAuth2PasswordBearer\n\napp = FastAPI()\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\n\n@app.get(\"/protected\")\ndef protected(token: Annotated[str, Depends(oauth2_scheme)]):\n    return {\"received_token\": token}",
+      "expectedOutput": "Adds the 'Authorize' padlock button in /docs and rejects requests lacking `Authorization: Bearer ...` with 401.",
+      "lineByLine": [
+        "`OAuth2PasswordBearer` automatically parses the Bearer header and returns 401 if absent."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Creating & Verifying Signed JWTs with Expiration",
+      "code": "import jwt\nfrom datetime import datetime, timedelta, timezone\n\nSECRET = \"super-secret-env-key-32-bytes-long\"\ntoken = jwt.encode(\n    {\"sub\": \"user_42\", \"exp\": datetime.now(timezone.utc) + timedelta(minutes=15)},\n    SECRET,\n    algorithm=\"HS256\"\n)\npayload = jwt.decode(token, SECRET, algorithms=[\"HS256\"])\nprint(payload[\"sub\"])",
+      "expectedOutput": "user_42",
+      "lineByLine": [
+        "Always pass `algorithms=[\"HS256\"]` explicitly to `jwt.decode` to prevent algorithm-confusion attacks."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Role-Based Admin Guard Dependency",
+      "code": "from fastapi import Depends, HTTPException\n\ndef require_admin(user: dict = Depends(get_current_user)):\n    if user.get(\"role\") != \"admin\":\n        raise HTTPException(status_code=403, detail=\"Admin privileges required\")\n    return user",
+      "expectedOutput": "Returns 401 if not logged in, 403 Forbidden if logged in as a regular user, or passes `user` if admin.",
+      "lineByLine": [
+        "Chains `require_admin` -> `get_current_user` -> `oauth2_scheme` cleanly using sub-dependencies."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "OAuth2 + JWT Stateless Auth Lifecycle",
+    "steps": [
+      { "label": "1. POST /token", "detail": "Send username + password form" },
+      { "label": "2. Verify & Sign", "detail": "Check password hash -> sign JWT with SECRET_KEY" },
+      { "label": "3. Client Stores Token", "detail": "Sends Authorization: Bearer <jwt>" },
+      { "label": "4. Depends(get_current_user)", "detail": "Verifies signature & expiry -> injects user" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Storing passwords or sensitive secrets inside a JWT payload",
+      "whyWrong": "JWT payloads are simply Base64URL encoded, NOT encrypted! Anyone holding the token can decode the middle section in 1 second. Store only non-sensitive IDs (`sub`, `role`, `exp`).",
+      "wrongCode": "jwt.encode({\"sub\": email, \"password\": raw_pw}, SECRET)",
+      "correctCode": "jwt.encode({\"sub\": str(user.id), \"exp\": exp}, SECRET)"
+    },
+    {
+      "title": "Hardcoding `SECRET_KEY` in Git instead of environment variables",
+      "whyWrong": "Anyone reading your repository can forge valid admin JWTs for every user if `SECRET_KEY` is committed to source control.",
+      "wrongCode": "SECRET_KEY = \"mysecret123\"  # Committed to GitHub!",
+      "correctCode": "SECRET_KEY = os.environ[\"JWT_SECRET_KEY\"]"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Is a JWT encrypted by default?",
+      "answer": "No! Standard JWS tokens are digitally *signed* (guaranteeing integrity and authenticity), NOT encrypted. Anyone can Base64-decode the payload, so never store secrets inside JWT claims."
+    },
+    {
+      "question": "What is the difference between HTTP 401 Unauthorized and 403 Forbidden?",
+      "answer": "`401` means unauthenticated (missing, invalid, or expired credentials/token). `403` means authenticated (we know who you are), but you lack permission for that resource (e.g., non-admin hitting an admin route)."
+    },
+    {
+      "question": "Why must `/token` accept form-encoded `OAuth2PasswordRequestForm` instead of JSON if using `OAuth2PasswordBearer`?",
+      "answer": "The OAuth2 specification requires the password grant endpoint to accept `application/x-www-form-urlencoded` fields (`username` and `password`), which Swagger UI sends automatically when you use its Authorize dialog."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "jwt-e1",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "JWT Security Property",
+      "description": "What does the signature part of a standard JWT guarantee?",
+      "options": [
+        "The payload is completely unreadable to the client",
+        "The payload has not been tampered with since the server signed it",
+        "The database is automatically backed up",
+        "Passwords are stored in plain text safely"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Signature verifies integrity/authenticity, not secrecy."],
+      "explanation": "Anyone can decode a JWT payload, but nobody can modify it without invalidating the cryptographic signature."
+    },
+    {
+      "id": "jwt-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "401 vs 403 Status Codes",
+      "description": "A logged-in standard user with a valid JWT tries to call `DELETE /admin/users/5`. Which HTTP status code should FastAPI return?",
+      "options": ["200 OK", "401 Unauthorized", "403 Forbidden", "422 Unprocessable Entity"],
+      "correctOptionIndex": 2,
+      "hints": ["The user IS authenticated, just lacking admin permission."],
+      "explanation": "Use 401 when identity is missing/invalid; use 403 when identity is valid but lacks permission."
+    },
+    {
+      "id": "jwt-m1",
+      "difficulty": "Medium",
+      "type": "Conceptual MCQ",
+      "title": "Required Algorithms Argument on `jwt.decode`",
+      "description": "Why do security best practices require passing `algorithms=[\"HS256\"]` explicitly to `jwt.decode(...)`?",
+      "options": [
+        "To prevent attackers from swapping the header to `alg: none` or forcing key-confusion attacks",
+        "Because `jwt.decode` refuses to accept strings otherwise",
+        "To compress the JSON response",
+        "To double token expiration time"
+      ],
+      "correctOptionIndex": 0,
+      "hints": ["Never trust the untrusted token header to choose the verification algorithm!"],
+      "explanation": "Pinning `algorithms=[\"HS256\"]` stops algorithm-downgrade and `alg: none` bypass vulnerabilities."
+    },
+    {
+      "id": "jwt-m2",
+      "difficulty": "Medium",
+      "type": "Scenario Analysis",
+      "title": "Swagger UI Authorize Button Fails with 422",
+      "description": "You wired `OAuth2PasswordBearer(tokenUrl='token')`, clicked 'Authorize' in `/docs`, typed username & password, and `/token` returned 422 complaining `body field required`. Why?",
+      "options": [
+        "You defined `/token` taking a Pydantic JSON `BaseModel` instead of `OAuth2PasswordRequestForm` form data",
+        "Swagger UI only supports GET requests",
+        "JWT tokens expire in 1 millisecond",
+        "FastAPI does not support `/token`"
+      ],
+      "correctOptionIndex": 0,
+      "hints": ["OAuth2 Swagger UI sends `application/x-www-form-urlencoded`, not `application/json`."],
+      "explanation": "`OAuth2PasswordRequestForm` parses form-encoded `username` and `password` matching the OAuth2 spec."
+    },
+    {
+      "id": "jwt-c1",
+      "difficulty": "Challenging",
+      "type": "Scenario Analysis",
+      "title": "Handling Immediate Token Revocation / Logout",
+      "description": "Pure stateless JWTs stay valid until `exp` even if a user clicks 'Log Out Everywhere'. How do production FastAPI systems support immediate revocation without losing JWT speed?",
+      "options": [
+        "Store an infinite `exp` on tokens",
+        "Use short-lived access tokens (5–15 min) paired with revocable refresh tokens in Redis/DB (or check a Redis token denylist `jti`)",
+        "Ask the user to clear their browser bookmarks",
+        "Change `SECRET_KEY` on every single logout (logging out ALL users!)"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Short-lived access tokens + revocable refresh tokens / Redis `jti` blocklist."],
+      "explanation": "Short access token TTLs + revocable refresh tokens (or `jti` revocation check in Redis) give immediate logout control cleanly."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "`OAuth2PasswordBearer(tokenUrl='token')` extracts Bearer tokens and powers Swagger Authorize.",
+      "JWTs are signed, NOT encrypted — never put secrets in claims.",
+      "Always pin `algorithms=[...]` when decoding and include an `exp` claim."
+    ],
+    "summaryCode": "oauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\npayload = jwt.decode(token, SECRET, algorithms=[\"HS256\"])"
+  }
+}

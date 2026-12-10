@@ -1,0 +1,183 @@
+{
+  "title": "Neural Networks",
+  "subtitle": "Stacking layers of simple math units so machines can recognize images, speech, and language",
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 20,
+  "language": "python",
+  "playgroundMode": "colab-guide",
+  "whatIsIt": "A Neural Network is a team of tiny math helpers (neurons) arranged in layers. Each neuron takes numbers from the previous layer, multiplies them by learned importance weights, adds a bias, applies a non-linear curve (activation function), and passes the signal forward until the final layer makes a prediction!",
+  "realLifeExample": "Recognizing a handwritten digit `7`:\n- **Layer 1** detects simple edges (horizontal bar, diagonal stroke).\n- **Layer 2** combines edges into corners and top angles.\n- **Final Layer** votes: 97% chance it's a `7`, 2% chance it's a `1`, 1% chance it's a `2`!",
+  "whyDoWeNeedIt": "Linear models can only draw straight boundaries. Real-world data — pixels in an X-ray, audio waves, or human sentences — has deeply curved, hierarchical patterns that multi-layer neural networks learn automatically.",
+  "technicalExplanation": "A Multi-Layer Perceptron (MLP) composes affine transformations and element-wise non-linear activations: `h^(l) = sigma(W^(l) h^(l-1) + b^(l))`. Without non-linear activations (like `ReLU` or `GELU`), stacked linear layers collapse algebraically into a single linear layer. Parameters `W, b` are trained end-to-end via **Backpropagation** (reverse-mode automatic differentiation) and optimizers like **AdamW**.",
+  "howDoesItWork": [
+    "Forward pass: input tensor `X` flows through `Linear -> ReLU -> Linear` layers to produce logits `y_hat`.",
+    "Loss computation: compare `y_hat` to true target `y` (e.g., `CrossEntropyLoss`).",
+    "Zero old gradients (`optimizer.zero_grad()`).",
+    "Backward pass (`loss.backward()`): PyTorch computes gradients for every weight automatically.",
+    "Optimizer step (`optimizer.step()`): nudges weights downhill to reduce error."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "import torch.nn as nn\n\nmodel = nn.Sequential(\n    nn.Linear(784, 128),\n    nn.ReLU(),\n    nn.Linear(128, 10)\n)",
+    "parts": [
+      { "token": "nn.Linear(784, 128)", "meaning": "Fully connected layer mapping 784 inputs to 128 hidden units." },
+      { "token": "nn.ReLU()", "meaning": "Non-linear activation `max(0, x)` allowing curved decision boundaries." },
+      { "token": "nn.Linear(128, 10)", "meaning": "Output logits for 10 classes." }
+    ]
+  },
+  "playground": {
+    "starterCode": "# Run in Google Colab (PyTorch is pre-installed!)\nimport torch\nimport torch.nn as nn\n\ntorch.manual_seed(42)\nX = torch.randn(64, 4)\ny = (X.sum(dim=1, keepdim=True) > 0).float()\n\nmodel = nn.Sequential(\n    nn.Linear(4, 16),\n    nn.ReLU(),\n    nn.Linear(16, 1)\n)\nloss_fn = nn.BCEWithLogitsLoss()\nopt = torch.optim.Adam(model.parameters(), lr=0.05)\n\nfor epoch in range(1, 51):\n    opt.zero_grad()\n    loss = loss_fn(model(X), y)\n    loss.backward()\n    opt.step()\nprint('Final loss:', round(loss.item(), 4))"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Single Forward Pass in PyTorch",
+      "code": "import torch\nimport torch.nn as nn\n\nlayer = nn.Linear(3, 2)\nx = torch.tensor([[1.0, 2.0, 3.0]])\nprint(layer(x))",
+      "expectedOutput": "tensor([[... , ...]], grad_fn=<AddmmBackward0>)",
+      "lineByLine": [
+        "Maps 3 input numbers into 2 output numbers via `x @ W.T + b`."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Custom nn.Module Class",
+      "code": "import torch.nn as nn\n\nclass CyberNet(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Linear(10, 32),\n            nn.ReLU(),\n            nn.Linear(32, 2)\n        )\n    def forward(self, x):\n        return self.net(x)",
+      "expectedOutput": "Clean modular PyTorch model ready for training loops.",
+      "lineByLine": [
+        "Inheriting `nn.Module` registers all parameters automatically for `.parameters()` and `.to('cuda')`."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Fashion-MNIST Classifier in Google Colab",
+      "code": "# Colab-compatible PyTorch dataset + training snippet\nimport torch, torch.nn as nn\nfrom torchvision import datasets, transforms\nfrom torch.utils.data import DataLoader\n\nds = datasets.FashionMNIST('.', download=True, transform=transforms.ToTensor())\nloader = DataLoader(ds, batch_size=64, shuffle=True)\nmodel = nn.Sequential(nn.Flatten(), nn.Linear(784, 128), nn.ReLU(), nn.Linear(128, 10))\nopt = torch.optim.Adam(model.parameters(), lr=1e-3)\nloss_fn = nn.CrossEntropyLoss()\n\nfor imgs, labels in loader:\n    opt.zero_grad()\n    loss = loss_fn(model(imgs), labels)\n    loss.backward()\n    opt.step()\nprint('One epoch complete! Last batch loss:', round(loss.item(), 3))",
+      "expectedOutput": "One epoch complete! Last batch loss: ~0.45",
+      "lineByLine": [
+        "`nn.Flatten()` turns `28x28` images into `784`-element vectors.",
+        "`CrossEntropyLoss` combines LogSoftmax + NLLLoss directly on raw logits."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "layers",
+    "title": "Information Flow in a 3-Layer Neural Network",
+    "layers": [
+      { "name": "Input Layer (784 features)", "detail": "Raw pixel brightness values" },
+      { "name": "Hidden Layer (128 units + ReLU)", "detail": "Learns edges, curves, and intermediate concepts" },
+      { "name": "Output Layer (10 logits)", "detail": "Scores for each clothing class" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Forgetting `optimizer.zero_grad()` inside the training loop",
+      "whyWrong": "PyTorch accumulates gradients across `.backward()` calls by default! Without `zero_grad()`, old gradients add onto new ones and corrupt weight updates.",
+      "wrongCode": "loss.backward()\noptimizer.step()  # Gradients pile up every step!",
+      "correctCode": "optimizer.zero_grad()\nloss.backward()\noptimizer.step()"
+    },
+    {
+      "title": "Applying `Softmax` before `nn.CrossEntropyLoss()`",
+      "whyWrong": "`nn.CrossEntropyLoss()` expects raw unnormalized logits and applies `LogSoftmax` internally. Applying `Softmax` twice hurts numerical stability and training.",
+      "wrongCode": "out = torch.softmax(model(x), dim=1)\nloss = nn.CrossEntropyLoss()(out, y)",
+      "correctCode": "logits = model(x)\nloss = nn.CrossEntropyLoss()(logits, y)"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Why are non-linear activation functions like ReLU essential between Linear layers?",
+      "answer": "Because a product of linear matrices `W2(W1 * x)` is still just a linear transformation `W_combined * x`. Without non-linearity, a 100-layer network has the exact same expressive power as a 1-layer linear model."
+    },
+    {
+      "question": "What does `model.eval()` and `with torch.no_grad():` do during inference?",
+      "answer": "`model.eval()` switches Dropout and BatchNorm to evaluation mode; `torch.no_grad()` disables autograd graph tracking to slash memory usage and speed up inference."
+    },
+    {
+      "question": "What is the vanishing gradient problem and how does ReLU help?",
+      "answer": "Saturating activations like Sigmoid squish gradients below `0.25`, causing deep layers to receive near-zero updates. ReLU has derivative `1` for positive inputs, allowing gradients to flow cleanly."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "nn-e1",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Role of Activation Functions",
+      "description": "What happens if you remove all activation functions (like ReLU) from a 5-layer neural network?",
+      "options": [
+        "It becomes twice as fast and learns complex curves better",
+        "All 5 layers collapse mathematically into a single linear transformation",
+        "It stops needing labels",
+        "It automatically becomes a CNN"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Think about multiplying linear matrices together."],
+      "explanation": "Composition of linear functions is strictly linear."
+    },
+    {
+      "id": "nn-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Parameter Count of a Linear Layer",
+      "description": "How many learnable parameters (weights + biases) does `nn.Linear(10, 4)` have?",
+      "options": ["14", "40", "44", "10"],
+      "correctOptionIndex": 2,
+      "hints": ["Weights = `in_features * out_features`, plus 1 bias per output neuron."],
+      "explanation": "`10 * 4 = 40` weights + `4` biases = `44` parameters."
+    },
+    {
+      "id": "nn-m1",
+      "difficulty": "Medium",
+      "type": "Conceptual MCQ",
+      "title": "PyTorch Loop Order",
+      "description": "What is the correct order inside one PyTorch training batch?",
+      "options": [
+        "loss.backward() -> zero_grad() -> step()",
+        "zero_grad() -> forward -> loss -> loss.backward() -> step()",
+        "step() -> forward -> backward()",
+        "eval() -> backward() -> no_grad()"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Clear old gradients before accumulating new ones and stepping."],
+      "explanation": "Zero gradients, compute forward predictions and loss, backpropagate gradients, then update weights."
+    },
+    {
+      "id": "nn-m2",
+      "difficulty": "Medium",
+      "type": "Scenario Analysis",
+      "title": "Why Training Accuracy Drops Suddenly at Inference",
+      "description": "Your network uses `nn.Dropout(0.5)` and `nn.BatchNorm1d`, and test predictions are random/noisy every time you run inference. What line did you forget?",
+      "options": [
+        "model.train()",
+        "model.eval()",
+        "loss.backward()",
+        "optimizer.zero_grad()"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Dropout stays active unless disabled for evaluation."],
+      "explanation": "`model.eval()` disables random Dropout masking and uses running BatchNorm stats."
+    },
+    {
+      "id": "nn-c1",
+      "difficulty": "Challenging",
+      "type": "Scenario Analysis",
+      "title": "Diagnosing Exploding Loss (NaN)",
+      "description": "Your PyTorch loss goes `1.2 -> 4.8 -> 92.5 -> NaN` within 10 steps. Which two fixes address the most likely causes?",
+      "options": [
+        "Increase learning rate 10x and remove normalization",
+        "Lower learning rate and apply gradient clipping (`clip_grad_norm_`)",
+        "Switch from Adam to larger batch size 1 and double epochs",
+        "Remove ReLU activations"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["`NaN` divergence comes from oversized weight updates."],
+      "explanation": "Lowering the learning rate and clipping gradient norms stops exploding updates."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Neural nets stack Linear layers + non-linear activations (`ReLU`, `GELU`).",
+      "Training step: `zero_grad -> forward -> loss -> backward -> step`.",
+      "Always call `model.eval()` + `torch.no_grad()` during inference."
+    ],
+    "summaryCode": "opt.zero_grad()\nloss = loss_fn(model(x), y)\nloss.backward()\nopt.step()"
+  }
+}

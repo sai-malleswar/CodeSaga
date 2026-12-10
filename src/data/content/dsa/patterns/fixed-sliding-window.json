@@ -1,0 +1,302 @@
+{
+  "title": "Fixed Sliding Window Pattern",
+  "subtitle": "Computing averages, sums, and substring matches over every window of size k in O(n) time",
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 20,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "majorDsa": true,
+  "whatIsIt": "Imagine sliding a photo frame of fixed width `k` across a strip of numbers from left to right. Instead of re-adding all `k` numbers every time the frame shifts by 1 slot, you simply **add the new number entering on the right** and **subtract the old number leaving on the left**!",
+  "realLifeExample": "Tracking your 7-day rolling step average on a fitness watch:\n- Day 1..7 sum = `49,000`\n- On Day 8, instead of re-adding Days 2..8, just do `49,000 - Day1 + Day8`!",
+  "whyDoWeNeedIt": "Recomputing `sum(arr[i:i+k])` for every window takes `O(n * k)` time. Sliding the window updates the state in `O(1)` per step, dropping total runtime to `O(n)`.",
+  "technicalExplanation": "A fixed-size sliding window maintains an invariant of width `k` (`right - left + 1 == k`). During the initial `k` steps, we build the first window. For every subsequent index `i >= k`, we apply `add(arr[i])` and `remove(arr[i - k])`, updating the aggregate answer in `O(1)` amortized per step.",
+  "howDoesItWork": [
+    "Build or track the window state as `right` moves from `0` to `n - 1`.",
+    "Add `arr[right]` to the current window state.",
+    "Once `right >= k - 1`, the window has reached size `k`: update the answer.",
+    "Before advancing `right`, remove `arr[right - k + 1]` (or `arr[left]`) and increment `left += 1`."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "window_sum = sum(nums[:k])\nbest = window_sum\nfor i in range(k, len(nums)):\n    window_sum += nums[i] - nums[i - k]\n    best = max(best, window_sum)",
+    "parts": [
+      { "token": "sum(nums[:k])", "meaning": "Computes initial window of size k." },
+      { "token": "+ nums[i]", "meaning": "Adds incoming right element." },
+      { "token": "- nums[i - k]", "meaning": "Drops outgoing left element." }
+    ]
+  },
+  "patternDetails": {
+    "whenToUse": "Contiguous subarray or substring problems where the window length `k` is explicitly given and fixed.",
+    "howToIdentify": "Keywords: 'subarray of size k', 'consecutive k elements', 'substring of length k', 'moving average'.",
+    "bruteForce": "Outer loop `i` from `0..n-k` + inner sum over `k` elements -> O(n * k) time.",
+    "optimized": "Incremental add-right / drop-left window update -> O(n) time, O(1) space (or O(k) for frequency map).",
+    "reusableTemplate": "def fixed_window(nums, k):\n    if len(nums) < k:\n        return None\n    cur = sum(nums[:k])\n    best = cur\n    for r in range(k, len(nums)):\n        cur += nums[r] - nums[r - k]\n        best = max(best, cur)\n    return best",
+    "dryRun": "nums = [2, 1, 5, 1, 3, 2], k = 3\nInit [2,1,5]: cur = 8, best = 8\nr=3 (val=1, drop=2): cur = 8 + 1 - 2 = 7, best = 8\nr=4 (val=3, drop=1): cur = 7 + 3 - 1 = 9, best = 9\nr=5 (val=2, drop=5): cur = 9 + 2 - 5 = 6, best = 9\nAnswer = 9",
+    "complexity": "Time: O(n) | Space: O(1) for sums, O(alphabet) for frequency windows"
+  },
+  "playground": {
+    "starterCode": "def max_sum_subarray_k(nums, k):\n    if len(nums) < k:\n        return 0\n    win = sum(nums[:k])\n    best = win\n    for r in range(k, len(nums)):\n        win += nums[r] - nums[r - k]\n        best = max(best, win)\n    return best\n\nprint(max_sum_subarray_k([2, 1, 5, 1, 3, 2], 3))"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Maximum Sum Subarray of Size K",
+      "code": "def max_k_sum(nums, k):\n    win = sum(nums[:k])\n    best = win\n    for i in range(k, len(nums)):\n        win += nums[i] - nums[i - k]\n        best = max(best, win)\n    return best\n\nprint(max_k_sum([10, 2, 8, 20, 1], 2))",
+      "expectedOutput": "28",
+      "lineByLine": [
+        "Initializes window `[10, 2]` -> 12, then slides right adding `8` dropping `10` -> 10, then `+20 -2` -> 28."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Maximum Vowels in Substring of Length K",
+      "code": "def max_vowels(s, k):\n    vowels = set('aeiou')\n    cur = sum(1 for c in s[:k] if c in vowels)\n    best = cur\n    for i in range(k, len(s)):\n        cur += (s[i] in vowels) - (s[i - k] in vowels)\n        best = max(best, cur)\n    return best\n\nprint(max_vowels('abciiidef', 3))",
+      "expectedOutput": "3",
+      "lineByLine": [
+        "`s[i] in vowels` evaluates to `1` or `0` in Python, updating vowel count cleanly."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Find All Anagrams of Pattern P in String S",
+      "code": "from collections import Counter\n\ndef find_anagrams(s, p):\n    if len(p) > len(s): return []\n    need = Counter(p)\n    win = Counter(s[:len(p)])\n    res = [0] if win == need else []\n    k = len(p)\n    for i in range(k, len(s)):\n        win[s[i]] += 1\n        left_ch = s[i - k]\n        win[left_ch] -= 1\n        if win[left_ch] == 0:\n            del win[left_ch]\n        if win == need:\n            res.append(i - k + 1)\n    return res\n\nprint(find_anagrams('cbaebabacd', 'abc'))",
+      "expectedOutput": "[0, 6]",
+      "lineByLine": [
+        "Maintains an O(1)-size (max 26 keys) Counter over a window of size `len(p)`."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "Sliding a Fixed Frame of Width k = 3",
+    "steps": [
+      { "label": "Window [2, 1, 5]", "detail": "sum = 8" },
+      { "label": "Slide -> drop 2, add 1", "detail": "Window [1, 5, 1] -> sum = 7" },
+      { "label": "Slide -> drop 1, add 3", "detail": "Window [5, 1, 3] -> sum = 9 (Max!)" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Using `del` negligently on Counter keys with count 0",
+      "whyWrong": "In Python, `Counter({'a': 0}) != Counter()`! Always delete keys whose count drops to 0 when comparing two Counters.",
+      "wrongCode": "win[left] -= 1\nif win == need: ...  # Fails if 0-count key remains!",
+      "correctCode": "win[left] -= 1\nif win[left] == 0: del win[left]\nif win == need: ..."
+    },
+    {
+      "title": "Off-by-one when calculating the outgoing index",
+      "whyWrong": "When right index is `r` and window size is `k`, the element leaving on the left is `r - k`, NOT `r - k + 1` (because `r - k + 1` is the NEW left boundary!).",
+      "wrongCode": "win -= nums[r - k + 1]  # Drops an element STILL inside the window!",
+      "correctCode": "win += nums[r] - nums[r - k]"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "How does a fixed sliding window improve time complexity over brute force?",
+      "answer": "Brute force recomputes the aggregate over `k` items at each of `n - k + 1` positions -> `O(nk)`. Sliding window updates incrementally in `O(1)` per shift -> `O(n)`."
+    },
+    {
+      "question": "What is the time complexity of comparing two `Counter` maps of lowercase English letters?",
+      "answer": "Since there are at most 26 distinct letters, dictionary comparison takes `O(26) = O(1)` time."
+    },
+    {
+      "question": "What if `k > len(nums)`?",
+      "answer": "Always guard at the top (`if len(nums) < k: return ...`) so slicing and indexing never silently produce wrong partial windows."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "fsw-1",
+      "difficulty": "Easy",
+      "title": "Maximum Average Subarray I",
+      "description": "Find a contiguous subarray of length `k` with the maximum average value and return that average.",
+      "exampleInput": "nums=[1,12,-5,-6,50,3], k=4",
+      "exampleOutput": "12.75",
+      "leetcodeUrl": "https://leetcode.com/problems/maximum-average-subarray-i/",
+      "starterCode": "def find_max_average(nums, k):\n    pass\n",
+      "testCases": [
+        { "description": "[1,12,-5,-6,50,3], k=4 -> 12.75", "testCode": "assert abs(find_max_average([1,12,-5,-6,50,3], 4) - 12.75) < 1e-6" }
+      ],
+      "hints": ["Track max sum of size `k`, then divide by `k` once at the end."],
+      "solution": "def find_max_average(nums, k):\n    win = best = sum(nums[:k])\n    for i in range(k, len(nums)):\n        win += nums[i] - nums[i - k]\n        best = max(best, win)\n    return best / k",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Maximizing sum of fixed size `k` maximizes average `sum / k`."
+    },
+    {
+      "id": "fsw-2",
+      "difficulty": "Easy",
+      "title": "Contains Duplicate II (Within Distance K)",
+      "description": "Return `True` if there are two distinct indices `i` and `j` such that `nums[i] == nums[j]` and `abs(i - j) <= k`.",
+      "exampleInput": "nums=[1,2,3,1], k=3",
+      "exampleOutput": "True",
+      "leetcodeUrl": "https://leetcode.com/problems/contains-duplicate-ii/",
+      "starterCode": "def contains_nearby_duplicate(nums, k):\n    pass\n",
+      "testCases": [
+        { "description": "[1,2,3,1], k=3 -> True", "testCode": "assert contains_nearby_duplicate([1,2,3,1], 3) is True" },
+        { "description": "[1,2,3,1,2,3], k=2 -> False", "testCode": "assert contains_nearby_duplicate([1,2,3,1,2,3], 2) is False" }
+      ],
+      "hints": ["Maintain a `set` of at most `k` recent elements; remove `nums[i - k]` when `len(win) > k`."],
+      "solution": "def contains_nearby_duplicate(nums, k):\n    win = set()\n    for i, x in enumerate(nums):\n        if x in win:\n            return True\n        win.add(x)\n        if len(win) > k:\n            win.remove(nums[i - k])\n    return False",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(min(n, k))",
+      "explanation": "A set of the last `k` items detects duplicates within distance `k` in O(1) per element."
+    },
+    {
+      "id": "fsw-3",
+      "difficulty": "Easy",
+      "title": "K-Radius Subarray Averages",
+      "description": "For each index `i`, compute integer floor average of `[i-k .. i+k]` (width `2k+1`), or `-1` if out of bounds.",
+      "exampleInput": "nums=[7,4,3,9,1,8,5,2,6], k=3",
+      "exampleOutput": "[-1,-1,-1,5,4,4,-1,-1,-1]",
+      "leetcodeUrl": "https://leetcode.com/problems/k-radius-subarray-averages/",
+      "starterCode": "def get_averages(nums, k):\n    pass\n",
+      "testCases": [
+        { "description": "k=3", "testCode": "assert get_averages([7,4,3,9,1,8,5,2,6], 3) == [-1,-1,-1,5,4,4,-1,-1,-1]" },
+        { "description": "k=0", "testCode": "assert get_averages([10], 0) == [10]" }
+      ],
+      "hints": ["Window size is `w = 2 * k + 1`. Slide across `nums` and write `cur // w` at center `i - k`."],
+      "solution": "def get_averages(nums, k):\n    n = len(nums)\n    w = 2 * k + 1\n    ans = [-1] * n\n    if w > n: return ans\n    cur = sum(nums[:w])\n    ans[k] = cur // w\n    for r in range(w, n):\n        cur += nums[r] - nums[r - w]\n        ans[r - k] = cur // w\n    return ans",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n) output",
+      "explanation": "Fixed window of length `2k + 1` centers at `r - k`."
+    },
+    {
+      "id": "fsw-4",
+      "difficulty": "Easy",
+      "title": "Minimum Recolors to Get K Consecutive Black Blocks",
+      "description": "Given string `blocks` of `'W'` and `'B'`, return minimum `'W'`s to flip so there are `k` consecutive `'B'`s.",
+      "exampleInput": "blocks='WBBWWBBWBW', k=7",
+      "exampleOutput": "3",
+      "leetcodeUrl": "https://leetcode.com/problems/minimum-recolors-to-get-k-consecutive-black-blocks/",
+      "starterCode": "def minimum_recolors(blocks, k):\n    pass\n",
+      "testCases": [
+        { "description": "WBBWWBBWBW, 7 -> 3", "testCode": "assert minimum_recolors('WBBWWBBWBW', 7) == 3" }
+      ],
+      "hints": ["Find the window of size `k` with the FEWEST `'W'` characters."],
+      "solution": "def minimum_recolors(blocks, k):\n    whites = blocks[:k].count('W')\n    best = whites\n    for i in range(k, len(blocks)):\n        whites += (blocks[i] == 'W') - (blocks[i - k] == 'W')\n        best = min(best, whites)\n    return best",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Counting `'W'` inside each k-window directly tells how many flips are needed."
+    },
+    {
+      "id": "fsw-5",
+      "difficulty": "Medium",
+      "title": "Maximum Number of Vowels in a Substring of Length K",
+      "description": "Return the maximum count of vowel letters (`aeiou`) in any substring of `s` with length `k`.",
+      "exampleInput": "s='abciiidef', k=3",
+      "exampleOutput": "3",
+      "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/",
+      "starterCode": "def max_vowels(s, k):\n    pass\n",
+      "testCases": [
+        { "description": "abciiidef, 3 -> 3", "testCode": "assert max_vowels('abciiidef', 3) == 3" },
+        { "description": "leetcode, 3 -> 2", "testCode": "assert max_vowels('leetcode', 3) == 2" }
+      ],
+      "hints": ["Track vowel count as a fixed window of size `k` slides right."],
+      "solution": "def max_vowels(s, k):\n    v = set('aeiou')\n    cur = best = sum(c in v for c in s[:k])\n    for i in range(k, len(s)):\n        cur += (s[i] in v) - (s[i - k] in v)\n        best = max(best, cur)\n    return best",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Boolean vowel membership adds/subtracts 1 in O(1) per character."
+    },
+    {
+      "id": "fsw-6",
+      "difficulty": "Medium",
+      "title": "Subarrays of Size K with Average >= Threshold",
+      "description": "Count subarrays of size `k` whose average is `>= threshold`.",
+      "exampleInput": "arr=[2,2,2,2,5,5,5,8], k=3, threshold=4",
+      "exampleOutput": "3",
+      "leetcodeUrl": "https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/",
+      "starterCode": "def num_of_subarrays(arr, k, threshold):\n    pass\n",
+      "testCases": [
+        { "description": "Returns 3", "testCode": "assert num_of_subarrays([2,2,2,2,5,5,5,8], 3, 4) == 3" }
+      ],
+      "hints": ["Compare `window_sum >= k * threshold` to avoid float division!"],
+      "solution": "def num_of_subarrays(arr, k, threshold):\n    target = k * threshold\n    cur = sum(arr[:k])\n    count = 1 if cur >= target else 0\n    for i in range(k, len(arr)):\n        cur += arr[i] - arr[i - k]\n        if cur >= target:\n            count += 1\n    return count",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Multiplying threshold by `k` keeps comparisons purely integer."
+    },
+    {
+      "id": "fsw-7",
+      "difficulty": "Medium",
+      "title": "Permutation in String",
+      "description": "Return `True` if `s2` contains any permutation of `s1`.",
+      "exampleInput": "s1='ab', s2='eidbaooo'",
+      "exampleOutput": "True",
+      "leetcodeUrl": "https://leetcode.com/problems/permutation-in-string/",
+      "starterCode": "def check_inclusion(s1, s2):\n    pass\n",
+      "testCases": [
+        { "description": "eidbaooo -> True", "testCode": "assert check_inclusion('ab', 'eidbaooo') is True" },
+        { "description": "eidboaoo -> False", "testCode": "assert check_inclusion('ab', 'eidboaoo') is False" }
+      ],
+      "hints": ["Slide a window of length `len(s1)` over `s2` comparing character frequency counts."],
+      "solution": "from collections import Counter\ndef check_inclusion(s1, s2):\n    k = len(s1)\n    if k > len(s2): return False\n    need = Counter(s1)\n    win = Counter(s2[:k])\n    if win == need: return True\n    for i in range(k, len(s2)):\n        win[s2[i]] += 1\n        out = s2[i - k]\n        win[out] -= 1\n        if win[out] == 0: del win[out]\n        if win == need: return True\n    return False",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "A permutation has identical character frequencies in a contiguous window of length `len(s1)`."
+    },
+    {
+      "id": "fsw-8",
+      "difficulty": "Medium",
+      "title": "Find All Anagrams in a String",
+      "description": "Return all starting indices of `p`'s anagrams in `s`.",
+      "exampleInput": "s='cbaebabacd', p='abc'",
+      "exampleOutput": "[0, 6]",
+      "leetcodeUrl": "https://leetcode.com/problems/find-all-anagrams-in-a-string/",
+      "starterCode": "def find_anagrams(s, p):\n    pass\n",
+      "testCases": [
+        { "description": "cbaebabacd, abc -> [0,6]", "testCode": "assert find_anagrams('cbaebabacd', 'abc') == [0, 6]" }
+      ],
+      "hints": ["Same frequency-map fixed window as Permutation in String, collecting all matching indices."],
+      "solution": "from collections import Counter\ndef find_anagrams(s, p):\n    k = len(p)\n    if k > len(s): return []\n    need = Counter(p)\n    win = Counter(s[:k])\n    res = [0] if win == need else []\n    for i in range(k, len(s)):\n        win[s[i]] += 1\n        out = s[i - k]\n        win[out] -= 1\n        if win[out] == 0: del win[out]\n        if win == need: res.append(i - k + 1)\n    return res",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Checks each `k`-length slice incrementally in O(1) per character."
+    },
+    {
+      "id": "fsw-9",
+      "difficulty": "Challenging",
+      "title": "Maximum Sum of Distinct Subarrays of Length K",
+      "description": "Find the maximum sum of any subarray of length `k` where all `k` elements are distinct (or `0` if none).",
+      "exampleInput": "nums=[1,5,4,2,9,9,9], k=3",
+      "exampleOutput": "15",
+      "leetcodeUrl": "https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/",
+      "starterCode": "def max_distinct_subarray_sum(nums, k):\n    pass\n",
+      "testCases": [
+        { "description": "[1,5,4,2,9,9,9], 3 -> 15", "testCode": "assert max_distinct_subarray_sum([1,5,4,2,9,9,9], 3) == 15" },
+        { "description": "[4,4,4], 3 -> 0", "testCode": "assert max_distinct_subarray_sum([4,4,4], 3) == 0" }
+      ],
+      "hints": ["Keep BOTH `cur_sum` and a frequency dict `freq`. Window is distinct iff `len(freq) == k`."],
+      "solution": "from collections import defaultdict\ndef max_distinct_subarray_sum(nums, k):\n    freq = defaultdict(int)\n    cur = best = 0\n    for i, x in enumerate(nums):\n        freq[x] += 1\n        cur += x\n        if i >= k:\n            out = nums[i - k]\n            cur -= out\n            freq[out] -= 1\n            if freq[out] == 0: del freq[out]\n        if i >= k - 1 and len(freq) == k:\n            best = max(best, cur)\n    return best",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(k)",
+      "explanation": "`len(freq) == k` checks uniqueness in O(1) while maintaining the running sum."
+    },
+    {
+      "id": "fsw-10",
+      "difficulty": "Challenging",
+      "title": "Maximum Points You Can Obtain from Cards",
+      "description": "You can pick `k` cards from either the start or end of `cardPoints`. Return the maximum score.",
+      "exampleInput": "cardPoints=[1,2,3,4,5,6,1], k=3",
+      "exampleOutput": "12",
+      "leetcodeUrl": "https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/",
+      "starterCode": "def max_score(cardPoints, k):\n    pass\n",
+      "testCases": [
+        { "description": "Returns 12", "testCode": "assert max_score([1,2,3,4,5,6,1], 3) == 12" },
+        { "description": "All cards k=len", "testCode": "assert max_score([9,7,7,9,7,7,9], 7) == 55" }
+      ],
+      "hints": ["Picking `k` from ends means leaving a contiguous subarray of length `n - k` in the middle! Minimize that middle window."],
+      "solution": "def max_score(cardPoints, k):\n    n = len(cardPoints)\n    m = n - k\n    total = sum(cardPoints)\n    if m == 0: return total\n    win = min_win = sum(cardPoints[:m])\n    for i in range(m, n):\n        win += cardPoints[i] - cardPoints[i - m]\n        min_win = min(min_win, win)\n    return total - min_win",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "explanation": "Flips the problem into finding the minimum-sum fixed window of size `n - k`."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Fixed Sliding Window maintains width `k` in `O(n)` time.",
+      "Update step: `win += nums[r] - nums[r - k]`.",
+      "Delete 0-count keys from `Counter` before comparing frequency maps."
+    ],
+    "summaryCode": "win = best = sum(nums[:k])\nfor r in range(k, len(nums)):\n    win += nums[r] - nums[r - k]\n    best = max(best, win)"
+  }
+}

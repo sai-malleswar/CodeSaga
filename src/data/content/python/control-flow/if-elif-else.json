@@ -1,0 +1,197 @@
+{
+  "title": "If, Elif and Else Statements",
+  "subtitle": "Teaching your Python programs how to choose different paths based on conditions",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 14,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "Decision making in Python works like a fork in the road. `if` checks a question (`True` or `False`). If it's true, Python takes that path. If not, `elif` ('else if') asks a backup question, and `else` is the catch-all path when nothing above matched.",
+  "realLifeExample": "In Demon Slayer Corps rank checks:\n- IF score >= 90 -> Hashira Candidate\n- ELIF score >= 70 -> Kinoe Rank\n- ELIF score >= 50 -> Mizunoto Rank\n- ELSE -> Needs more Final Selection training!",
+  "whyDoWeNeedIt": "Without conditional branching, every program would execute the exact same instructions blindly from top to bottom regardless of user input, errors, or state.",
+  "technicalExplanation": "An `if / elif / else` chain evaluates boolean expressions sequentially from top to bottom. As soon as the first truthy condition is encountered, its indented suite executes and the remainder of the chain is skipped completely (mutually exclusive branching). An `else` clause is optional and executes only if all preceding conditions evaluate to `False`.",
+  "howDoesItWork": [
+    "Python evaluates the `if` condition first.",
+    "If truthy, Python runs the indented `if` body and skips all `elif`/`else` branches.",
+    "If falsy, Python moves down to the first `elif` condition and tests it.",
+    "This continues until one branch matches or `else` runs as the fallback."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "if condition_1:\n    # runs if condition_1 is True\nelif condition_2:\n    # runs if condition_1 was False and condition_2 is True\nelse:\n    # runs if all above were False",
+    "parts": [
+      { "token": "if", "meaning": "Starts the conditional check (required first)." },
+      { "token": "elif", "meaning": "Short for 'else if'; checks another condition only if prior ones failed." },
+      { "token": "else", "meaning": "Default fallback with no condition." }
+    ]
+  },
+  "playground": {
+    "starterCode": "score = 82\nif score >= 90:\n    grade = \"S-Rank\"\nelif score >= 75:\n    grade = \"A-Rank\"\nelif score >= 50:\n    grade = \"B-Rank\"\nelse:\n    grade = \"Needs Training\"\nprint(\"Result:\", grade)"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Simple Pass or Fail",
+      "code": "marks = 65\nif marks >= 40:\n    print(\"Exam Passed!\")\nelse:\n    print(\"Try Again!\")",
+      "expectedOutput": "Exam Passed!",
+      "lineByLine": [
+        "Line 2: Checks if `65 >= 40` -> `True`.",
+        "Line 3: Executes `print(\"Exam Passed!\")` and skips `else`."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Multi-Branch Shipping Fee Calculator",
+      "code": "cart_total = 450\n\nif cart_total >= 1000:\n    shipping = 0\nelif cart_total >= 500:\n    shipping = 30\nelse:\n    shipping = 60\n\nprint(f\"Shipping fee: {shipping}\")",
+      "expectedOutput": "Shipping fee: 60",
+      "lineByLine": [
+        "Lines 3-8: Checks highest threshold first (`>= 1000`, then `>= 500`, otherwise `60`).",
+        "Because `450` fails both checks, `shipping` becomes `60`."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "One-Line Ternary Expression & Guard Clauses",
+      "code": "age = 20\nstatus = \"Adult\" if age >= 18 else \"Minor\"\nprint(\"Status:\", status)\n\ndef divide(a, b):\n    if b == 0:\n        return \"Cannot divide by zero\"\n    return a / b\n\nprint(divide(10, 2), divide(10, 0))",
+      "expectedOutput": "Status: Adult\n5.0 Cannot divide by zero",
+      "lineByLine": [
+        "Line 2: Inline conditional expression chooses between two values cleanly.",
+        "Lines 6-7: Early return guard clause avoids deep nesting."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "Top-Down Exclusive Branching",
+    "steps": [
+      { "label": "if score >= 90", "detail": "False -> move down" },
+      { "label": "elif score >= 75", "detail": "True -> run block & EXIT chain" },
+      { "label": "else", "detail": "Skipped!" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Using multiple `if` statements instead of `elif`",
+      "whyWrong": "Separate `if` statements run independently. Using `elif` ensures only ONE branch runs; separate `if`s can overwrite earlier results or print multiple conflicting lines.",
+      "wrongCode": "score = 95\nif score >= 90:\n    grade = \"A\"\nif score >= 70:\n    grade = \"B\"  # Overwrites A with B!",
+      "correctCode": "score = 95\nif score >= 90:\n    grade = \"A\"\nelif score >= 70:\n    grade = \"B\""
+    },
+    {
+      "title": "Checking narrower condition AFTER a broader one",
+      "whyWrong": "In an `if/elif` chain, order matters! Putting `>= 50` before `>= 90` traps `95` inside the `>= 50` branch.",
+      "wrongCode": "if score >= 50:\n    print(\"Pass\")\nelif score >= 90:\n    print(\"Topper\")  # Unreachable!",
+      "correctCode": "if score >= 90:\n    print(\"Topper\")\nelif score >= 50:\n    print(\"Pass\")"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What is the difference between using `elif` and multiple `if` statements?",
+      "answer": "`if/elif/else` forms a single mutually exclusive chain where at most one block executes. Multiple `if` statements evaluate every condition independently."
+    },
+    {
+      "question": "How does Python's ternary conditional expression work?",
+      "answer": "`value_if_true if condition else value_if_false` evaluates `condition` first and returns only the matching expression."
+    },
+    {
+      "question": "What is a guard clause and why do senior engineers prefer it?",
+      "answer": "A guard clause checks an invalid/edge condition at the top of a function and returns early (`if not user: return`), reducing nested `if/else` indentation."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "if-e1",
+      "difficulty": "Easy",
+      "title": "Positive, Negative, or Zero",
+      "description": "Write `sign_label(n)` returning `'Positive'` if `n > 0`, `'Negative'` if `n < 0`, and `'Zero'` if `n == 0`.",
+      "exampleInput": "sign_label(-4)",
+      "exampleOutput": "Negative",
+      "starterCode": "def sign_label(n):\n    pass\n",
+      "testCases": [
+        { "description": "Positive", "testCode": "assert sign_label(5) == 'Positive'" },
+        { "description": "Negative", "testCode": "assert sign_label(-4) == 'Negative'" },
+        { "description": "Zero", "testCode": "assert sign_label(0) == 'Zero'" }
+      ],
+      "hints": ["Use `if n > 0:`, `elif n < 0:`, `else:`."],
+      "solution": "def sign_label(n):\n    if n > 0:\n        return 'Positive'\n    elif n < 0:\n        return 'Negative'\n    return 'Zero'",
+      "explanation": "Checks > 0, then < 0, and defaults to 'Zero'."
+    },
+    {
+      "id": "if-e2",
+      "difficulty": "Easy",
+      "title": "Ticket Price by Age",
+      "description": "Write `ticket_price(age)`: return `0` if `age < 5`, `100` if `age <= 17`, `150` if `age >= 60`, otherwise `200`.",
+      "exampleInput": "ticket_price(12)",
+      "exampleOutput": "100",
+      "starterCode": "def ticket_price(age):\n    pass\n",
+      "testCases": [
+        { "description": "Child < 5", "testCode": "assert ticket_price(3) == 0" },
+        { "description": "Teen 12", "testCode": "assert ticket_price(12) == 100" },
+        { "description": "Senior 65", "testCode": "assert ticket_price(65) == 150" },
+        { "description": "Adult 30", "testCode": "assert ticket_price(30) == 200" }
+      ],
+      "hints": ["Order your `if/elif` checks cleanly from specific ranges to default."],
+      "solution": "def ticket_price(age):\n    if age < 5:\n        return 0\n    elif age <= 17:\n        return 100\n    elif age >= 60:\n        return 150\n    return 200",
+      "explanation": "Each bracket is handled cleanly in one pass."
+    },
+    {
+      "id": "if-m1",
+      "difficulty": "Medium",
+      "title": "FizzBuzz Single Number",
+      "description": "Write `fizzbuzz(n)` returning `'FizzBuzz'` if divisible by both 3 and 5, `'Fizz'` if divisible by 3, `'Buzz'` if divisible by 5, otherwise `str(n)`.",
+      "exampleInput": "fizzbuzz(15)",
+      "exampleOutput": "FizzBuzz",
+      "starterCode": "def fizzbuzz(n):\n    pass\n",
+      "testCases": [
+        { "description": "15 -> FizzBuzz", "testCode": "assert fizzbuzz(15) == 'FizzBuzz'" },
+        { "description": "9 -> Fizz", "testCode": "assert fizzbuzz(9) == 'Fizz'" },
+        { "description": "10 -> Buzz", "testCode": "assert fizzbuzz(10) == 'Buzz'" },
+        { "description": "7 -> '7'", "testCode": "assert fizzbuzz(7) == '7'" }
+      ],
+      "hints": ["Check divisibility by 15 (both 3 and 5) FIRST!"],
+      "solution": "def fizzbuzz(n):\n    if n % 3 == 0 and n % 5 == 0:\n        return 'FizzBuzz'\n    elif n % 3 == 0:\n        return 'Fizz'\n    elif n % 5 == 0:\n        return 'Buzz'\n    return str(n)",
+      "explanation": "Checking `n % 15 == 0` first ensures multiples of both 3 and 5 aren't caught early by `n % 3 == 0`."
+    },
+    {
+      "id": "if-m2",
+      "difficulty": "Medium",
+      "title": "Triangle Type Classifier",
+      "description": "Given three positive side lengths `a, b, c`, write `triangle_type(a, b, c)`: return `'Invalid'` if any two sides do not sum strictly greater than the third, `'Equilateral'` if all 3 match, `'Isosceles'` if 2 match, else `'Scalene'`.",
+      "exampleInput": "triangle_type(3, 3, 5)",
+      "exampleOutput": "Isosceles",
+      "starterCode": "def triangle_type(a, b, c):\n    pass\n",
+      "testCases": [
+        { "description": "Invalid (1, 2, 10)", "testCode": "assert triangle_type(1, 2, 10) == 'Invalid'" },
+        { "description": "Equilateral (4, 4, 4)", "testCode": "assert triangle_type(4, 4, 4) == 'Equilateral'" },
+        { "description": "Isosceles (3, 3, 5)", "testCode": "assert triangle_type(3, 3, 5) == 'Isosceles'" },
+        { "description": "Scalene (3, 4, 5)", "testCode": "assert triangle_type(3, 4, 5) == 'Scalene'" }
+      ],
+      "hints": ["First guard: `if a + b <= c or a + c <= b or b + c <= a: return 'Invalid'`."],
+      "solution": "def triangle_type(a, b, c):\n    if a + b <= c or a + c <= b or b + c <= a:\n        return 'Invalid'\n    if a == b == c:\n        return 'Equilateral'\n    if a == b or b == c or a == c:\n        return 'Isosceles'\n    return 'Scalene'",
+      "explanation": "Triangle inequality guard runs first, followed by equality checks."
+    },
+    {
+      "id": "if-c1",
+      "difficulty": "Challenging",
+      "title": "Electricity Bill Tier Calculator",
+      "description": "Compute `calc_bill(units)`: first 100 units cost 5/unit, next 100 units (101-200) cost 8/unit, and units above 200 cost 10/unit.",
+      "exampleInput": "calc_bill(250)",
+      "exampleOutput": "1800",
+      "starterCode": "def calc_bill(units):\n    pass\n",
+      "testCases": [
+        { "description": "80 units -> 400", "testCode": "assert calc_bill(80) == 400" },
+        { "description": "150 units -> 900", "testCode": "assert calc_bill(150) == 900" },
+        { "description": "250 units -> 1800", "testCode": "assert calc_bill(250) == 1800" }
+      ],
+      "hints": ["For 250 units: 100*5 + 100*8 + 50*10 = 1800."],
+      "solution": "def calc_bill(units):\n    if units <= 100:\n        return units * 5\n    elif units <= 200:\n        return 100 * 5 + (units - 100) * 8\n    return 100 * 5 + 100 * 8 + (units - 200) * 10",
+      "explanation": "Progressive slab billing applies each rate only to units within that bracket."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "`if/elif/else` executes at most one branch from top to bottom.",
+      "Always place the most specific condition first (e.g. `n % 15 == 0` before `n % 3 == 0`).",
+      "Ternary syntax: `x if cond else y`."
+    ],
+    "summaryCode": "grade = 'A' if score >= 90 else 'B'"
+  }
+}

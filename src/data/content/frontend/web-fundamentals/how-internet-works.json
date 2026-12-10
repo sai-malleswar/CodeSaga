@@ -1,0 +1,182 @@
+{
+  "title": "How the Internet Works",
+  "subtitle": "How your browser finds a server across the planet in milliseconds using IP, DNS, and packets",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 12,
+  "language": "javascript",
+  "playgroundMode": "conceptual",
+  "whatIsIt": "The Internet is a giant worldwide network of connected computers, fiber-optic cables, and routers that pass digital messages (broken into tiny pieces called packets) from one computer to another.\n\nWhen you type `google.com`, your browser looks up the server's numeric address (IP) using a phonebook called DNS, knocks on the server's door, and downloads the web page!",
+  "realLifeExample": "Sending a 10-page comic book by postal mail across oceans:\n- **Domain Name (`onepiece.com`)**: A friendly contact name.\n- **DNS**: Your phone's contacts app turning the name into a street address (**IP Address**).\n- **Packets**: Splitting the comic into 10 numbered postcards so they travel faster through different postal routes and get reassembled at your friend's house!",
+  "whyDoWeNeedIt": "Every frontend app runs inside a browser talking to remote servers over the internet. Understanding DNS, IP, TCP, and latency helps you debug slow loads, CORS, broken URLs, and deployment issues effortlessly.",
+  "technicalExplanation": "The Internet operates on the **TCP/IP protocol suite**. Hosts are addressed by IPv4/IPv6 addresses resolved from human-readable domains via hierarchical **DNS** (Root -> TLD -> Authoritative nameservers). **TCP** establishes a reliable ordered connection (3-way handshake: SYN, SYN-ACK, ACK) and splits application payloads into numbered packets routed across autonomous networks, retransmitting any lost packets.",
+  "howDoesItWork": [
+    "You enter a URL like `https://codesaga.dev` in your browser.",
+    "The browser checks caches, then queries **DNS** to translate `codesaga.dev` into an IP address (e.g., `93.184.216.34`).",
+    "Your computer opens a **TCP connection** (plus a **TLS handshake** for HTTPS encryption) with that IP.",
+    "Your browser sends an HTTP `GET` request; the server responds in small **packets** containing HTML, CSS, and JS.",
+    "The browser reassembles the packets and renders the page on your screen."
+  ],
+  "syntax": {
+    "language": "javascript",
+    "code": "https://api.codesaga.dev:443/lessons?topic=html\n└─┬─┘   └──────┬───────┘└┬┘ └───┬───┘ └───┬────┘\nscheme       domain     port   path     query",
+    "parts": [
+      { "token": "https://", "meaning": "Protocol (encrypted HTTP over TLS)." },
+      { "token": "api.codesaga.dev", "meaning": "Domain name resolved to an IP address via DNS." },
+      { "token": ":443", "meaning": "Default port for HTTPS (80 for HTTP)." },
+      { "token": "/lessons?topic=html", "meaning": "Specific resource path and query parameters on the server." }
+    ]
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Inspecting DNS Resolution (Conceptual Command)",
+      "code": "# Run in your terminal to see the IP behind a domain:\nnslookup example.com\n# Output shows DNS server + IPv4/IPv6 address",
+      "expectedOutput": "Name:    example.com\nAddress: 93.184.216.34",
+      "lineByLine": [
+        "`nslookup` asks your configured DNS resolver for the IP address matching `example.com`."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Tracing Hops Across Routers",
+      "code": "# Shows every router hop packets pass through:\ntracert example.com   # Windows\ntraceroute example.com # macOS / Linux",
+      "expectedOutput": "1  192.168.1.1 (home router)\n2  ISP gateway\n...\n10 93.184.216.34",
+      "lineByLine": [
+        "Packets jump across multiple routers (ISP -> backbone -> destination network) in milliseconds."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Parsing a URL Safely in JavaScript",
+      "code": "const url = new URL('https://codesaga.dev/roadmap/frontend?level=1');\nconsole.log('Host:', url.hostname);\nconsole.log('Path:', url.pathname);\nconsole.log('Topic:', url.searchParams.get('level'));",
+      "expectedOutput": "Host: codesaga.dev\nPath: /roadmap/frontend\nTopic: 1",
+      "lineByLine": [
+        "Line 1: Browser's built-in `URL` parser splits any URL cleanly into host, path, and query parameters."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "From URL Typed to Web Page Rendered",
+    "steps": [
+      { "label": "1. Browser", "detail": "User types example.com" },
+      { "label": "2. DNS Lookup", "detail": "Domain -> 93.184.216.34" },
+      { "label": "3. TCP + TLS", "detail": "Reliable encrypted tunnel" },
+      { "label": "4. HTTP Packets", "detail": "Server sends HTML/CSS/JS" },
+      { "label": "5. Render", "detail": "Page paints on screen" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Confusing the Internet with the World Wide Web (WWW)",
+      "whyWrong": "The Internet is the physical global network of cables, routers, and protocols. The Web (HTTP/HTML) is just one service running on top of the Internet (alongside email, gaming, and video calls).",
+      "wrongCode": "// Myth: 'The Internet IS websites and browsers'",
+      "correctCode": "// Fact: Internet = global network infrastructure; Web = HTTP + HTML pages running over it"
+    },
+    {
+      "title": "Assuming Wi-Fi IS the Internet",
+      "whyWrong": "Wi-Fi only connects your device wirelessly to your local router. That router still needs an ISP fiber/cable connection to reach the wider Internet.",
+      "wrongCode": "// Myth: 'Strong Wi-Fi bars guarantee internet access'",
+      "correctCode": "// Fact: You can have 100% Wi-Fi signal to your router with zero internet if the ISP line is down"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What happens step-by-step when you type a URL in the browser and press Enter?",
+      "answer": "1) Browser parses URL and checks DNS cache -> resolves domain to IP via DNS. 2) Establishes TCP connection (3-way handshake) and TLS handshake for HTTPS. 3) Sends HTTP GET request. 4) Server sends HTTP response with HTML. 5) Browser parses HTML, fetches CSS/JS/images, builds DOM + CSSOM, and paints the page."
+    },
+    {
+      "question": "What is DNS and why is it necessary?",
+      "answer": "Domain Name System translates human-friendly domain names (like `github.com`) into machine-routable IP addresses (like `140.82.121.4`), acting as the Internet's distributed directory."
+    },
+    {
+      "question": "Why does the Internet split data into packets instead of sending one huge stream?",
+      "answer": "Small packets allow millions of users to share cables simultaneously (packet switching), route around broken links dynamically, and only retransmit small lost pieces instead of restarting an entire file."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "inet-e1",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Role of DNS",
+      "description": "Which system converts a human-readable domain like `codesaga.dev` into an IP address?",
+      "options": ["HTML", "DNS", "CSS", "USB"],
+      "correctOptionIndex": 1,
+      "hints": ["Think 'Domain Name System'."],
+      "explanation": "DNS (Domain Name System) maps domain names to numeric IP addresses."
+    },
+    {
+      "id": "inet-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Packet Switching Benefit",
+      "description": "Why do routers break large web responses into small packets?",
+      "options": [
+        "To increase the size of HTML tags",
+        "To let multiple connections share lines efficiently and retransmit only lost chunks",
+        "Because browsers cannot read more than 100 bytes total",
+        "To disable HTTPS encryption"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Think about reliability and shared cables."],
+      "explanation": "Packet switching allows multiplexing across shared links and cheap recovery of dropped packets."
+    },
+    {
+      "id": "inet-m1",
+      "difficulty": "Medium",
+      "type": "Conceptual MCQ",
+      "title": "TCP 3-Way Handshake Order",
+      "description": "What is the correct sequence of messages in a TCP connection handshake?",
+      "options": [
+        "ACK -> SYN -> FIN",
+        "GET -> POST -> 200 OK",
+        "SYN -> SYN-ACK -> ACK",
+        "DNS -> TLS -> UDP"
+      ],
+      "correctOptionIndex": 2,
+      "hints": ["Client says SYN, server replies SYN-ACK, client confirms ACK."],
+      "explanation": "TCP establishes a reliable session with SYN, SYN-ACK, and ACK before HTTP bytes flow."
+    },
+    {
+      "id": "inet-m2",
+      "difficulty": "Medium",
+      "type": "Scenario Analysis",
+      "title": "Diagnosing a DNS vs Server Outage",
+      "description": "Your friend says `https://myshop.com` fails with `ERR_NAME_NOT_RESOLVED`, while `https://142.250.190.46` opens fine. Which layer is broken?",
+      "options": [
+        "CSS Flexbox layout",
+        "DNS resolution",
+        "Local monitor brightness",
+        "HTML semantic tags"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Notice the error says NAME_NOT_RESOLVED while raw IP still works."],
+      "explanation": "Direct IP connectivity works, meaning the network is alive — DNS failed to map the domain name to an IP."
+    },
+    {
+      "id": "inet-c1",
+      "difficulty": "Challenging",
+      "type": "Scenario Analysis",
+      "title": "Reducing Latency for Global Users",
+      "description": "Your server sits in Virginia (USA), and users in Tokyo notice 250ms round-trip delays per image. Which architecture solves this best?",
+      "options": [
+        "Increase font size in CSS",
+        "Use a CDN (Content Delivery Network) with edge servers near Tokyo",
+        "Switch from HTTPS to HTTP",
+        "Rename variables from let to var"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Shorter physical distance = lower speed-of-light latency."],
+      "explanation": "A CDN caches static assets on edge nodes geographically close to users, slashing round-trip latency."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "IP addresses identify machines on the network; DNS maps domain names to IPs.",
+      "Data travels as small numbered packets routed across interconnected networks.",
+      "TCP ensures reliable, ordered packet delivery via SYN -> SYN-ACK -> ACK.",
+      "The World Wide Web (HTTP + HTML) runs on top of the Internet infrastructure."
+    ]
+  }
+}

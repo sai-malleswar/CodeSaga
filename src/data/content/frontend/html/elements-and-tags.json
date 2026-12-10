@@ -1,0 +1,177 @@
+{
+  "title": "HTML Elements and Tags",
+  "subtitle": "The building blocks that structure every heading, paragraph, button, and container on the web",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 12,
+  "language": "html",
+  "playgroundMode": "web",
+  "whatIsIt": "HTML elements are the LEGO bricks of every webpage. A **tag** is the angle-bracket label like `<p>` (start) and `</p>` (end), while the **element** is the whole brick: opening tag + content inside + closing tag.",
+  "realLifeExample": "Think of a labeled sandwich box:\n- `<p>` = Opening the box lid\n- `Hello Crew!` = The sandwich inside\n- `</p>` = Closing the box lid\n\nSome tags like `<br>` or `<img ...>` don't hold inner text, so they are called **void (self-closing) elements**.",
+  "whyDoWeNeedIt": "Without HTML tags, a browser would just display one giant wall of unformatted plain text — no headings, no buttons, no links, no images, and no structure for CSS or JavaScript to target.",
+  "technicalExplanation": "HTML (HyperText Markup Language) defines a tree structure called the **DOM (Document Object Model)**. Each element consists of a start tag `<tagname>`, optional attributes, child nodes (text or nested elements), and an end tag `</tagname>`. Void elements (`<img>`, `<input>`, `<br>`, `<hr>`, `<meta>`, `<link>`) cannot have child nodes and omit end tags in HTML5.",
+  "howDoesItWork": [
+    "Write an opening tag like `<h1>`.",
+    "Place text or nested child elements inside.",
+    "Close the element cleanly with `</h1>` in reverse order of opening (proper nesting).",
+    "The browser parses these tags into DOM tree nodes and renders them visually."
+  ],
+  "syntax": {
+    "language": "html",
+    "code": "<p class=\"intro\">Welcome to the Grand Line!</p>\n<!-- Void element (no closing tag) -->\n<hr />",
+    "parts": [
+      { "token": "<p>", "meaning": "Opening tag marking the start of a paragraph element." },
+      { "token": "Welcome...", "meaning": "Text content inside the element." },
+      { "token": "</p>", "meaning": "Closing tag with a forward slash `/`." },
+      { "token": "<hr>", "meaning": "Void element (horizontal rule) with no inner content." }
+    ]
+  },
+  "playground": {
+    "starterHtml": "<div class=\"card\">\n  <h1>Straw Hat Logbook</h1>\n  <p>Today we sailed past <strong>Loguetown</strong>!</p>\n  <button>Set Sail</button>\n</div>",
+    "starterCss": ".card { padding: 16px; border: 2px solid #0ea5e9; border-radius: 12px; }\nh1 { color: #0284c7; margin-top: 0; }\nbutton { background: #eab308; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Basic Heading, Paragraph & Button",
+      "code": "<h1>Ahoy, Sailor!</h1>\n<p>My first HTML element.</p>\n<button>Click Me</button>",
+      "expectedOutput": "Renders a large bold heading, a paragraph below it, and a clickable button.",
+      "lineByLine": [
+        "Line 1: `<h1>` creates the main page heading.",
+        "Line 2: `<p>` wraps a block of body text.",
+        "Line 3: `<button>` creates an interactive clickable button."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Nested Elements & Inline vs Block",
+      "code": "<div class=\"crew-box\">\n  <h2>Captain</h2>\n  <p>Monkey D. <strong>Luffy</strong> is from <em>Foosha Village</em>.</p>\n</div>",
+      "expectedOutput": "A grouped box containing an h2 heading and a paragraph with bold and italic inline text.",
+      "lineByLine": [
+        "`<div>` is a block container grouping the heading and paragraph.",
+        "`<strong>` and `<em>` are inline elements that sit inside `<p>` without breaking lines."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Complete Minimal HTML5 Document Skeleton",
+      "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Grand Line App</title>\n</head>\n<body>\n  <main>\n    <h1>Welcome Aboard</h1>\n    <p>Ready to learn frontend engineering.</p>\n  </main>\n</body>\n</html>",
+      "expectedOutput": "Full valid HTML5 document rendered cleanly in standards mode.",
+      "lineByLine": [
+        "Line 1: `<!DOCTYPE html>` tells browsers to use modern HTML5 standards mode.",
+        "`<head>` holds invisible metadata/title; `<body>` holds everything visible on screen."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "layers",
+    "title": "DOM Tree Created by Nested HTML Elements",
+    "layers": [
+      { "name": "<body>", "detail": "Root visible container" },
+      { "name": "<div class='card'>", "detail": "Child wrapper block" },
+      { "name": "<h1> + <p> + <button>", "detail": "Sibling leaf elements inside the card" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Improperly overlapping (cross-nested) tags",
+      "whyWrong": "Inner tags must always close BEFORE outer tags. Crossing closing order corrupts the DOM tree.",
+      "wrongCode": "<p><strong>Hello</p></strong>",
+      "correctCode": "<p><strong>Hello</strong></p>"
+    },
+    {
+      "title": "Using multiple `<h1>` tags for styling instead of hierarchy",
+      "whyWrong": "Headings (`h1` to `h6`) represent document outline levels, not font size. Use CSS `font-size` for visual size and keep one logical `<h1>` per page.",
+      "wrongCode": "<h1>Small Title</h1>\n<h3>Big Banner</h3>",
+      "correctCode": "<h1>Main Page Title</h1>\n<h2>Section Title</h2>"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What is the difference between an HTML tag and an HTML element?",
+      "answer": "A tag is the markup delimiter like `<p>` or `</p>`. An element is the complete structure including the opening tag, attributes, inner content, and closing tag."
+    },
+    {
+      "question": "What are void (self-closing) elements in HTML5?",
+      "answer": "Elements that cannot hold child content and have no closing tag, such as `<img>`, `<br>`, `<hr>`, `<input>`, and `<meta>`."
+    },
+    {
+      "question": "What is the difference between block-level and inline elements?",
+      "answer": "Block elements (like `<div>`, `<p>`, `<h1>`) start on a new line and stretch full available width. Inline elements (like `<span>`, `<a>`, `<strong>`) flow within the same line and wrap only their content."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "html-e1",
+      "difficulty": "Easy",
+      "title": "Build a Profile Header",
+      "description": "Write HTML with an `<h1>` containing your name and a `<p>` describing your coding goal.",
+      "exampleInput": "(HTML)",
+      "exampleOutput": "Heading + paragraph preview",
+      "starterCode": "<h1>Zoro</h1>\n<p>Learning Frontend</p>",
+      "hints": ["Wrap title in `<h1>...</h1>` and text in `<p>...</p>`."],
+      "solution": "<h1>Roronoa Zoro</h1>\n<p>Training daily to master HTML, CSS, and React.</p>",
+      "explanation": "Uses semantic heading and paragraph tags."
+    },
+    {
+      "id": "html-e2",
+      "difficulty": "Easy",
+      "title": "Inline Emphasis Inside a Paragraph",
+      "description": "Create a paragraph where one word is bold using `<strong>` and another word is emphasized using `<em>`.",
+      "exampleInput": "(HTML)",
+      "exampleOutput": "Styled inline text",
+      "starterCode": "<p>CodeSaga is my favorite academy.</p>",
+      "hints": ["Wrap words in `<strong>...</strong>` and `<em>...</em>`."],
+      "solution": "<p><strong>CodeSaga</strong> is my <em>favorite</em> academy.</p>",
+      "explanation": "`<strong>` signals strong importance (bold); `<em>` signals stress emphasis (italic)."
+    },
+    {
+      "id": "html-m1",
+      "difficulty": "Medium",
+      "title": "Create a Mini Crew Card",
+      "description": "Wrap an `<h2>`, `<p>`, `<hr>`, and `<button>` inside a `<div>` card container.",
+      "exampleInput": "(HTML)",
+      "exampleOutput": "Card layout in preview",
+      "starterCode": "<div>\n  <!-- Add h2, p, hr, button -->\n</div>",
+      "hints": ["Remember `<hr>` is a void tag and needs no `</hr>`."],
+      "solution": "<div class=\"card\">\n  <h2>Nami</h2>\n  <p>Navigator of the Straw Hat Crew.</p>\n  <hr>\n  <button>View Map</button>\n</div>",
+      "explanation": "Groups related elements inside a parent `<div>` container."
+    },
+    {
+      "id": "html-m2",
+      "difficulty": "Medium",
+      "type": "Conceptual MCQ",
+      "title": "Fix Broken Nesting",
+      "description": "Which HTML snippet is properly nested according to HTML5 rules?",
+      "options": [
+        "<div><p>Text</div></p>",
+        "<p><span>Hello</p></span>",
+        "<div><p><strong>Hello</strong></p></div>",
+        "<br>Text</br>"
+      ],
+      "correctOptionIndex": 2,
+      "hints": ["Innermost opened tag must close first."],
+      "explanation": "`<strong>` opens last and closes first inside `<p>`, which closes inside `<div>`."
+    },
+    {
+      "id": "html-c1",
+      "difficulty": "Challenging",
+      "title": "Build a Two-Section Wanted Poster",
+      "description": "Build a poster using `<div>`, `<h1>` ('WANTED'), `<h2>` (character name), `<p>` with `<strong>` bounty amount, `<hr>`, and a `<button>` ('Capture').",
+      "exampleInput": "(HTML)",
+      "exampleOutput": "Poster preview",
+      "starterCode": "<div style=\"border:3px solid #eab308; padding:16px; text-align:center;\">\n  <!-- Complete poster -->\n</div>",
+      "hints": ["Include all 5 requested inner tags inside the outer `<div>`."],
+      "solution": "<div style=\"border:3px solid #eab308; padding:16px; text-align:center;\">\n  <h1>WANTED</h1>\n  <h2>Monkey D. Luffy</h2>\n  <hr>\n  <p>Bounty: <strong>3,000,000,000 Berries</strong></p>\n  <button>Accept Quest</button>\n</div>",
+      "explanation": "Combines block containers, headings, void `<hr>`, inline `<strong>`, and interactive `<button>`."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Element = `<tag>content</tag>`.",
+      "Void elements (`<img>`, `<br>`, `<hr>`, `<input>`) have no closing tag.",
+      "Always close nested tags in reverse order (LIFO).",
+      "Block elements stack vertically; inline elements flow horizontally."
+    ],
+    "summaryCode": "<div>\n  <h1>Title</h1>\n  <p>Hello <strong>World</strong></p>\n</div>"
+  }
+}

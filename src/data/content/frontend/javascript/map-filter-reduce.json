@@ -1,0 +1,188 @@
+{
+  "title": "JavaScript map(), filter(), and reduce()",
+  "subtitle": "Transforming, selecting, and summarizing arrays cleanly without mutating the original list",
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 16,
+  "language": "javascript",
+  "playgroundMode": "web",
+  "whatIsIt": "Instead of writing manual `for` loops with empty arrays and `.push()`, JavaScript gives you three clean array power tools:\n- **`map()`**: Transforms every item into a new shape (same length).\n- **`filter()`**: Keeps only items that pass a True/False test (shorter or equal length).\n- **`reduce()`**: Combines all items down into ONE single value (like a sum, average, or object).",
+  "realLifeExample": "In a One Piece bounty board `[100, 300, 1500]`:\n- **`map(b => b * 2)`**: Double every pirate's bounty -> `[200, 600, 3000]`\n- **`filter(b => b >= 300)`**: Keep only dangerous pirates -> `[300, 1500]`\n- **`reduce((sum, b) => sum + b, 0)`**: Total crew bounty -> `1900`!",
+  "whyDoWeNeedIt": "Modern JavaScript and React rely heavily on immutable data transformations. `map`, `filter`, and `reduce` express *what* you want rather than boilerplate loop counters, and never mutate the source array.",
+  "technicalExplanation": "`Array.prototype.map`, `filter`, and `reduce` are higher-order functions that iterate linearly (`O(n)`) over array elements and invoke a callback `(element, index, array)`. `map` and `filter` always return brand-new shallow arrays; `reduce(reducer, initialValue)` threads an accumulator across elements to produce any scalar, array, or object.",
+  "howDoesItWork": [
+    "`arr.map(fn)` calls `fn(item)` for every element and collects the return values into a new array.",
+    "`arr.filter(fn)` calls `fn(item)` and keeps only elements where `fn` returns truthy.",
+    "`arr.reduce((acc, item) => ..., start)` passes `acc` from step to step until one final value remains.",
+    "Because `map` and `filter` return arrays, you can chain them: `arr.filter(...).map(...)`."
+  ],
+  "syntax": {
+    "language": "javascript",
+    "code": "const doubled = nums.map(n => n * 2);\nconst evens = nums.filter(n => n % 2 === 0);\nconst total = nums.reduce((acc, n) => acc + n, 0);",
+    "parts": [
+      { "token": ".map(n => ...)", "meaning": "1-to-1 transformation returning a new array of equal length." },
+      { "token": ".filter(n => ...)", "meaning": "Predicate test keeping elements that return true." },
+      { "token": ".reduce((acc, n) => ..., 0)", "meaning": "Folds all items into `acc`, starting from initial value `0`." }
+    ]
+  },
+  "playground": {
+    "starterHtml": "<div id=\"app\">Open Console below to see output!</div>",
+    "starterJs": "const bounties = [120, 450, 80, 1500];\nconst high = bounties.filter(b => b >= 300);\nconst formatted = high.map(b => b + 'M Berries');\nconst total = bounties.reduce((sum, b) => sum + b, 0);\n\nconsole.log('High:', formatted);\nconsole.log('Total:', total);"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Squaring Numbers with map()",
+      "code": "const nums = [1, 2, 3, 4];\nconst squares = nums.map(n => n * n);\nconsole.log(squares);\nconsole.log('Original unchanged:', nums);",
+      "expectedOutput": "[1, 4, 9, 16]\nOriginal unchanged: [1, 2, 3, 4]",
+      "lineByLine": [
+        "Line 2: Applies `n * n` to each item without altering `nums`."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Chaining filter() and map() on Objects",
+      "code": "const crew = [\n  { name: 'Luffy', power: 98 },\n  { name: 'Usopp', power: 42 },\n  { name: 'Zoro', power: 95 }\n];\nconst eliteNames = crew\n  .filter(m => m.power >= 80)\n  .map(m => m.name);\nconsole.log(eliteNames);",
+      "expectedOutput": "[\"Luffy\", \"Zoro\"]",
+      "lineByLine": [
+        "Line 7: Filters objects with `power >= 80`.",
+        "Line 8: Maps each surviving object to just its `name` string."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Grouping/Counting Frequencies with reduce()",
+      "code": "const fruits = ['apple', 'mango', 'apple', 'orange', 'mango', 'apple'];\nconst counts = fruits.reduce((acc, fruit) => {\n  acc[fruit] = (acc[fruit] || 0) + 1;\n  return acc;\n}, {});\nconsole.log(counts);",
+      "expectedOutput": "{\"apple\": 3, \"mango\": 2, \"orange\": 1}",
+      "lineByLine": [
+        "Line 2: Starts with an empty object `{}` as the initial accumulator.",
+        "Line 4: Always `return acc` at the end of each reducer step!"
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "table",
+    "title": "Choosing Between map, filter, and reduce",
+    "headers": ["Method", "Input Length", "Output Type", "Use When"],
+    "rows": [
+      ["map()", "N items", "Array of N items", "Transforming every item (e.g., prices -> tax prices)"],
+      ["filter()", "N items", "Array of <= N items", "Removing items that don't match a condition"],
+      ["reduce()", "N items", "Single value (number/object/array)", "Summing, finding max, or grouping into an object"]
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Using `{}` braces in an arrow function without `return`",
+      "whyWrong": "In `nums.map(n => { n * 2 })`, curly braces create a function body block, so without `return`, every element becomes `undefined`!",
+      "wrongCode": "const doubled = [1, 2, 3].map(n => { n * 2 }); // [undefined, undefined, undefined]",
+      "correctCode": "const doubled = [1, 2, 3].map(n => n * 2);"
+    },
+    {
+      "title": "Omitting the initialValue in `reduce()` on empty arrays",
+      "whyWrong": "Calling `[].reduce((a, b) => a + b)` without an initial value throws `TypeError: Reduce of empty array with no initial value`.",
+      "wrongCode": "const sum = [].reduce((a, b) => a + b); // Crashes!",
+      "correctCode": "const sum = [].reduce((a, b) => a + b, 0); // Safely returns 0"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What is the key difference between `forEach()` and `map()`?",
+      "answer": "`forEach()` executes side effects and always returns `undefined`. `map()` returns a brand-new array containing the transformed return values, enabling chaining."
+    },
+    {
+      "question": "Do `map()`, `filter()`, or `reduce()` mutate the original array?",
+      "answer": "No — they do not mutate the array structure themselves (though if elements are objects and your callback mutates an object property directly, that object reference is mutated)."
+    },
+    {
+      "question": "Why should you always pass an `initialValue` to `reduce()`?",
+      "answer": "It prevents `TypeError` on empty arrays and allows the accumulator to have a different type from array elements (e.g., reducing strings into an object `{}`)."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "mfr-e1",
+      "difficulty": "Easy",
+      "title": "Triple All Numbers",
+      "description": "Write `tripleAll(nums)` using `.map()` to return a new array where every number is multiplied by 3.",
+      "exampleInput": "tripleAll([2, 4, 5])",
+      "exampleOutput": "[6, 12, 15]",
+      "starterCode": "function tripleAll(nums) {\n  // use nums.map\n}\n",
+      "testCases": [
+        { "description": "[2,4,5] -> [6,12,15]", "testCode": "if (JSON.stringify(tripleAll([2,4,5])) !== '[6,12,15]') throw new Error('Wrong output');" }
+      ],
+      "hints": ["Return `nums.map(n => n * 3)`."],
+      "solution": "function tripleAll(nums) {\n  return nums.map(n => n * 3);\n}",
+      "explanation": "`map` transforms each number independently into `n * 3`."
+    },
+    {
+      "id": "mfr-e2",
+      "difficulty": "Easy",
+      "title": "Keep Long Words",
+      "description": "Write `longWords(words)` using `.filter()` to keep only strings with length >= 5.",
+      "exampleInput": "longWords(['cat', 'pirate', 'ship', 'ocean'])",
+      "exampleOutput": "['pirate', 'ocean']",
+      "starterCode": "function longWords(words) {\n  // use words.filter\n}\n",
+      "testCases": [
+        { "description": "Filters length >= 5", "testCode": "if (JSON.stringify(longWords(['cat','pirate','ship','ocean'])) !== '[\"pirate\",\"ocean\"]') throw new Error('Failed');" }
+      ],
+      "hints": ["Return `words.filter(w => w.length >= 5)`."],
+      "solution": "function longWords(words) {\n  return words.filter(w => w.length >= 5);\n}",
+      "explanation": "`filter` keeps elements whose `.length` is at least 5."
+    },
+    {
+      "id": "mfr-m1",
+      "difficulty": "Medium",
+      "title": "Sum of Even Squares",
+      "description": "Write `sumEvenSquares(nums)` by chaining `.filter()`, `.map()`, and `.reduce()` to square all even numbers and return their total sum.",
+      "exampleInput": "sumEvenSquares([1, 2, 3, 4])",
+      "exampleOutput": "20",
+      "starterCode": "function sumEvenSquares(nums) {\n  // filter evens -> map square -> reduce sum\n}\n",
+      "testCases": [
+        { "description": "[1,2,3,4] -> 20", "testCode": "if (sumEvenSquares([1,2,3,4]) !== 20) throw new Error('Expected 20');" },
+        { "description": "[1,3] -> 0", "testCode": "if (sumEvenSquares([1,3]) !== 0) throw new Error('Expected 0');" }
+      ],
+      "hints": ["`nums.filter(n => n % 2 === 0).map(n => n * n).reduce((a, b) => a + b, 0)`."],
+      "solution": "function sumEvenSquares(nums) {\n  return nums\n    .filter(n => n % 2 === 0)\n    .map(n => n * n)\n    .reduce((acc, n) => acc + n, 0);\n}",
+      "explanation": "2^2 + 4^2 = 4 + 16 = 20; initial `0` ensures empty inputs return 0."
+    },
+    {
+      "id": "mfr-m2",
+      "difficulty": "Medium",
+      "title": "Active User Emails",
+      "description": "Given an array of `{ email, active }` objects, write `activeEmails(users)` returning lowercased emails for only active users.",
+      "exampleInput": "[{email:'A@B.com', active:true}, {email:'x@y.com', active:false}]",
+      "exampleOutput": "['a@b.com']",
+      "starterCode": "function activeEmails(users) {\n  \n}\n",
+      "testCases": [
+        { "description": "Filters active & lowercases", "testCode": "const res = activeEmails([{email:'A@B.com', active:true}, {email:'x@y.com', active:false}]); if (JSON.stringify(res) !== '[\"a@b.com\"]') throw new Error('Failed');" }
+      ],
+      "hints": ["Filter `u.active`, then map `u.email.toLowerCase()`."],
+      "solution": "function activeEmails(users) {\n  return users.filter(u => u.active).map(u => u.email.toLowerCase());\n}",
+      "explanation": "Combines object property filtering with string normalization."
+    },
+    {
+      "id": "mfr-c1",
+      "difficulty": "Challenging",
+      "title": "Cart Total with reduce()",
+      "description": "Write `cartTotal(items)` where each item is `{ price, qty }` using `.reduce()` to return the grand total.",
+      "exampleInput": "cartTotal([{price: 100, qty: 2}, {price: 50, qty: 3}])",
+      "exampleOutput": "350",
+      "starterCode": "function cartTotal(items) {\n  \n}\n",
+      "testCases": [
+        { "description": "Calculates 350", "testCode": "if (cartTotal([{price:100,qty:2},{price:50,qty:3}]) !== 350) throw new Error('Expected 350');" },
+        { "description": "Empty cart -> 0", "testCode": "if (cartTotal([]) !== 0) throw new Error('Expected 0');" }
+      ],
+      "hints": ["`items.reduce((sum, item) => sum + item.price * item.qty, 0)`."],
+      "solution": "function cartTotal(items) {\n  return items.reduce((sum, item) => sum + item.price * item.qty, 0);\n}",
+      "explanation": "Accumulates `price * qty` across all cart entries starting from 0."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "`map()` transforms every element (returns new array of same length).",
+      "`filter()` keeps elements passing a boolean test.",
+      "`reduce((acc, item) => ..., init)` folds an array into one result.",
+      "Always pass an initial value to `reduce()` and remember `return` inside `{}`."
+    ],
+    "summaryCode": "arr.filter(x => x > 0).map(x => x * 2).reduce((a, b) => a + b, 0)"
+  }
+}

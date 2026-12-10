@@ -1,0 +1,182 @@
+{
+  "title": "Path Parameters and Type Validation",
+  "subtitle": "Capturing dynamic IDs and constrained values directly from URLs with Path() and Enum",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 14,
+  "language": "python",
+  "playgroundMode": "colab-guide",
+  "whatIsIt": "A **path parameter** is a variable slot inside a URL wrapped in curly braces, like `/heroes/{hero_id}`. When someone visits `/heroes/42`, FastAPI grabs `42`, converts it to the Python type you asked for (`int`), checks any limits (`gt=0`), and hands it straight to your function!",
+  "realLifeExample": "Think of a seat ticket `/seats/12`: you want `12` to be an integer between `1` and `100`. If someone types `/seats/banana` or `/seats/-5`, the ticket gate (`FastAPI + Path`) politely turns them away BEFORE wasting time checking the seating database!",
+  "whyDoWeNeedIt": "Every REST resource needs clean URLs for individual items (`/users/10`, `/orders/99`). Automatic type conversion + `Path()` numeric bounds eliminate repetitive `try: int(id)` boilerplate in every route.",
+  "technicalExplanation": "FastAPI extracts `{name}` segments from the URL template and matches them to identically named function parameters. Using Python type annotations (`int`, `UUID`, `Enum`) or `Annotated[int, Path(ge=1, le=1000)]`, FastAPI validates, converts, and documents constraints directly in OpenAPI 3.1.",
+  "howDoesItWork": [
+    "Put `{param_name}` inside the path decorator string.",
+    "Add `param_name: type` to your function signature.",
+    "For fixed choices (like `rank` = `genin | chunin | jonin`), use a Python `str, Enum` class.",
+    "For numeric bounds or regex patterns, use `Annotated[int, Path(ge=1, description=\"...\")]`."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "from typing import Annotated\nfrom fastapi import FastAPI, Path\n\n@app.get(\"/items/{item_id}\")\ndef read_item(item_id: Annotated[int, Path(ge=1, le=1000)]):\n    return {\"item_id\": item_id}",
+    "parts": [
+      { "token": "{item_id}", "meaning": "Dynamic URL segment bound to `item_id` parameter." },
+      { "token": "Annotated[int, Path(...)]", "meaning": "Modern FastAPI style attaching numeric/string validation metadata." },
+      { "token": "ge=1, le=1000", "meaning": "Greater-or-equal 1 and less-or-equal 1000 enforced automatically." }
+    ]
+  },
+  "playground": {
+    "starterCode": "from enum import Enum\nfrom typing import Annotated\nfrom fastapi import FastAPI, Path\n\napp = FastAPI()\n\nclass BreathingStyle(str, Enum):\n    thunder = \"thunder\"\n    water = \"water\"\n    flame = \"flame\"\n\n@app.get(\"/styles/{style}\")\ndef get_style(style: BreathingStyle):\n    return {\"style\": style.value, \"forms\": 6 if style == BreathingStyle.thunder else 10}\n\n@app.get(\"/missions/{mission_id}\")\ndef get_mission(mission_id: Annotated[int, Path(title=\"Mission ID\", ge=1, le=500)]):\n    return {\"mission_id\": mission_id}"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Typed Integer Path Parameter",
+      "code": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/episodes/{ep_num}\")\ndef get_episode(ep_num: int):\n    return {\"episode\": ep_num, \"type\": type(ep_num).__name__}",
+      "expectedOutput": "GET /episodes/12 -> {\"episode\": 12, \"type\": \"int\"}",
+      "lineByLine": [
+        "`ep_num` arrives as an actual Python `int`, not a `str`!"
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Predefined Choices with Enum",
+      "code": "from enum import Enum\nfrom fastapi import FastAPI\n\nclass Tier(str, Enum):\n    bronze = \"bronze\"\n    silver = \"silver\"\n    gold = \"gold\"\n\napp = FastAPI()\n\n@app.get(\"/tiers/{tier}\")\ndef read_tier(tier: Tier):\n    return {\"selected\": tier.value}",
+      "expectedOutput": "Swagger UI shows a dropdown of [bronze, silver, gold]; invalid values return 422.",
+      "lineByLine": [
+        "Inheriting `(str, Enum)` makes the enum JSON-serializable and gives clean dropdown docs."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Validated UUID & Numeric Bounds with Annotated",
+      "code": "from uuid import UUID\nfrom typing import Annotated\nfrom fastapi import FastAPI, Path\n\napp = FastAPI()\n\n@app.get(\"/orgs/{org_id}/members/{member_num}\")\ndef get_member(\n    org_id: UUID,\n    member_num: Annotated[int, Path(ge=1, description=\"1-based member index\")]\n):\n    return {\"org\": str(org_id), \"member\": member_num}",
+      "expectedOutput": "Rejects malformed UUIDs or member_num <= 0 before handler runs.",
+      "lineByLine": [
+        "Multiple path parameters can appear in one route and use rich types like `UUID`."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "How FastAPI Processes Path Parameter `/items/{item_id}`",
+    "steps": [
+      { "label": "Incoming URL", "detail": "GET /items/42" },
+      { "label": "Extract Segment", "detail": "item_id = '42'" },
+      { "label": "Parse & Validate", "detail": "int('42') -> 42; check ge=1" },
+      { "label": "Call Handler", "detail": "read_item(item_id=42) or 422 Error" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Mismatched name between `{param}` in decorator and function argument",
+      "whyWrong": "If the URL says `/users/{user_id}` and your function takes `(id: int)`, FastAPI treats `id` as a REQUIRED QUERY parameter instead of the path parameter!",
+      "wrongCode": "@app.get(\"/users/{user_id}\")\ndef get_user(id: int): ...",
+      "correctCode": "@app.get(\"/users/{user_id}\")\ndef get_user(user_id: int): ..."
+    },
+    {
+      "title": "Forgetting `str` mixin on `Enum` (`class Role(Enum)` instead of `class Role(str, Enum)`)",
+      "whyWrong": "Inheriting `(str, Enum)` ensures OpenAPI schema generation and string comparisons (`role == 'admin'`) work seamlessly.",
+      "wrongCode": "class Role(Enum):\n    admin = \"admin\"",
+      "correctCode": "class Role(str, Enum):\n    admin = \"admin\""
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "How does FastAPI distinguish a path parameter from a query parameter?",
+      "answer": "Any function parameter whose name matches `{name}` in the route path string is treated as a path parameter. Non-matching scalar parameters become query parameters."
+    },
+    {
+      "question": "Why use `Annotated[int, Path(ge=1)]` instead of `item_id: int = Path(ge=1)`?",
+      "answer": "`Annotated` keeps the standard Python type intact so your function can also be called directly in unit tests without `PathInfo` objects acting as weird default values, and enables clean type reuse."
+    },
+    {
+      "question": "How do you capture a file path containing slashes `/` inside a path parameter?",
+      "answer": "Use Starlette's `:path` converter inside the template: `@app.get('/files/{file_path:path}')`."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "pp-e1",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Path vs Query Classification",
+      "description": "In `@app.get('/courses/{course_id}') def get_course(course_id: int, lang: str = 'en'):`, what are `course_id` and `lang`?",
+      "options": [
+        "Both are path parameters",
+        "`course_id` is a path parameter; `lang` is an optional query parameter",
+        "`course_id` is a query parameter; `lang` is a path parameter",
+        "Both are JSON request body fields"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Check which name appears inside `{...}`."],
+      "explanation": "`course_id` matches `{course_id}` in the URL path; `lang` does not, so it becomes a query parameter."
+    },
+    {
+      "id": "pp-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Path() Numeric Constraints",
+      "description": "Which `Path()` argument ensures `page_id` must be strictly greater than `0` (i.e. >= 1)?",
+      "options": ["gt=0", "lt=0", "min_length=1", "max_items=0"],
+      "correctOptionIndex": 0,
+      "hints": ["`gt` = greater than; `ge` = greater than or equal."],
+      "explanation": "`gt=0` (or `ge=1`) validates integer lower bounds in `Path()`."
+    },
+    {
+      "id": "pp-m1",
+      "difficulty": "Medium",
+      "type": "Scenario Analysis",
+      "title": "Bug: Unexpected Missing Query Parameter",
+      "description": "You wrote `@app.get('/orders/{order_id}') def get_order(id: int):` and calling `GET /orders/10` fails with `422: Field required: query.id`. Why?",
+      "options": [
+        "Order IDs must be strings",
+        "The path uses `{order_id}` while the function parameter is named `id`, so FastAPI looks for `?id=` in the query string",
+        "GET routes cannot accept integers",
+        "FastAPI requires POST for parameters"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Compare the exact variable names in the decorator and `def`."],
+      "explanation": "Path parameter names must match identically between `{order_id}` and the function signature."
+    },
+    {
+      "id": "pp-m2",
+      "difficulty": "Medium",
+      "type": "Conceptual MCQ",
+      "title": "Restricting Path Values to Fixed Options",
+      "description": "How do you restrict `{env}` in `/status/{env}` to only `'dev'`, `'staging'`, or `'prod'` with automatic Swagger dropdown?",
+      "options": [
+        "Use `env: list[str]`",
+        "Define `class Env(str, Enum)` and annotate `env: Env`",
+        "Use `env: dict`",
+        "Check `if env` manually with `print()`"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Python's `enum.Enum` integrates natively with FastAPI & OpenAPI."],
+      "explanation": "`class Env(str, Enum)` validates allowed options and renders them in `/docs`."
+    },
+    {
+      "id": "pp-c1",
+      "difficulty": "Challenging",
+      "type": "Conceptual MCQ",
+      "title": "Matching Nested File Paths with Slashes",
+      "description": "You need `/files/images/anime/logo.png` to bind `file_path = 'images/anime/logo.png'`. Which route template works?",
+      "options": [
+        "@app.get('/files/{file_path}')",
+        "@app.get('/files/{file_path:path}')",
+        "@app.get('/files/*file_path')",
+        "@app.get('/files/{file_path:str}')"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Starlette supports a special converter suffix after `:`."],
+      "explanation": "`:path` tells Starlette/FastAPI to match `/` characters inside the parameter."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Path parameters sit in `{braces}` and must match the function parameter name.",
+      "Use `Annotated[int, Path(ge=1)]` for bounds & OpenAPI docs.",
+      "Use `class MyChoice(str, Enum)` for fixed allowed path values."
+    ],
+    "summaryCode": "@app.get(\"/items/{id}\")\ndef read(id: Annotated[int, Path(ge=1)]): return {\"id\": id}"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "title": "Pydantic BaseModel and Field Constraints",
+  "subtitle": "Defining strict, self-documenting JSON request and response contracts with Pydantic v2",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 16,
+  "language": "python",
+  "playgroundMode": "colab-guide",
+  "whatIsIt": "When someone sends JSON to your API (like creating a new user or placing an order), you never want garbage like `price: -500` or `username: \"\"` sneaking into your database!\n\nA Pydantic **`BaseModel`** is like a strict customs inspector at the API door: you describe the exact shape and limits of valid JSON once in Python, and FastAPI automatically checks, converts, and documents every single field!",
+  "realLifeExample": "Filling out a Demon Slayer Corps registration form:\n- `name`: 2 to 50 characters (required)\n- `age`: at least 12 (number > 11)\n- `sword_color`: optional (defaults to `None`)\nIf someone submits `age = \"hello\"` or `age = -3`, the gate blocks the form immediately with a crystal-clear error message!",
+  "whyDoWeNeedIt": "Manual `if not isinstance(data.get('price'), (int, float)) or data['price'] <= 0:` checks pollute API routes. Pydantic `BaseModel` + `Field(...)` centralizes validation, gives full IDE autocomplete (`order.price`), and populates Swagger UI examples automatically.",
+  "technicalExplanation": "Pydantic v2 models inherit from `pydantic.BaseModel` and compile schema validators in Rust (`pydantic-core`). `Field(...)` attaches validation constraints (`gt`, `ge`, `lt`, `le`, `min_length`, `max_length`, `pattern`) and OpenAPI metadata (`examples`, `description`). Use `model.model_dump()` to convert to a Python dict and `model_config = ConfigDict(...)` for options like `extra=\"forbid\"`.",
+  "howDoesItWork": [
+    "Subclass `BaseModel` and declare typed attributes (`name: str`, `price: float`).",
+    "Use `Field(...)` to enforce bounds (`gt=0`, `min_length=3`) and examples.",
+    "Add the model as a parameter to a FastAPI `@app.post` / `@app.put` route.",
+    "FastAPI parses the JSON request body into your model instance — or sends HTTP 422 automatically if validation fails."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "from pydantic import BaseModel, Field\n\nclass ProductCreate(BaseModel):\n    name: str = Field(min_length=2, max_length=80, examples=[\"Nichirin Blade\"])\n    price: float = Field(gt=0, description=\"Must be positive\")\n    in_stock: bool = True",
+    "parts": [
+      { "token": "BaseModel", "meaning": "Base class turning typed attributes into validated JSON schemas." },
+      { "token": "Field(gt=0)", "meaning": "Enforces numeric bound (`price > 0`) and adds OpenAPI docs." },
+      { "token": "in_stock: bool = True", "meaning": "Optional field defaulting to `True` when omitted." }
+    ]
+  },
+  "playground": {
+    "starterCode": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field, ConfigDict\n\napp = FastAPI()\n\nclass SlayerCreate(BaseModel):\n    model_config = ConfigDict(str_strip_whitespace=True)\n    name: str = Field(min_length=2, max_length=40, examples=[\"Zenitsu\"])\n    power_level: int = Field(ge=1, le=100)\n    technique: str = \"Thunder Breathing\"\n\n@app.post(\"/slayers\", status_code=201)\ndef register_slayer(slayer: SlayerCreate):\n    return {\"registered\": slayer.model_dump()}"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Basic Request Body Validation",
+      "code": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Note(BaseModel):\n    title: str\n    pinned: bool = False\n\n@app.post(\"/notes\")\ndef create_note(note: Note):\n    return {\"title\": note.title, \"pinned\": note.pinned}",
+      "expectedOutput": "Validates `title` is present and converts `pinned` to bool (default False).",
+      "lineByLine": [
+        "Accessing `note.title` gives full IDE autocomplete because `note` is a `Note` instance."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Field Constraints & Email/Pattern Validation",
+      "code": "from pydantic import BaseModel, Field\n\nclass Signup(BaseModel):\n    username: str = Field(min_length=3, max_length=20, pattern=r\"^[a-zA-Z0-9_]+$\")\n    age: int = Field(ge=13, le=120)\n    tags: list[str] = Field(default_factory=list, max_length=5)",
+      "expectedOutput": "Rejects usernames with spaces, ages under 13, or more than 5 tags.",
+      "lineByLine": [
+        "`default_factory=list` creates a fresh list per instance (never share `[]` directly!)."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Forbidding Unexpected Extra Fields",
+      "code": "from pydantic import BaseModel, ConfigDict, Field\n\nclass PaymentRequest(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\")\n    order_id: str\n    amount_cents: int = Field(gt=0)",
+      "expectedOutput": "Rejects payloads containing unknown keys like `{\"is_admin\": true}` with 422.",
+      "lineByLine": [
+        "`extra=\"forbid\"` hardens critical endpoints against accidental typos or unwanted extra JSON fields."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "Pydantic Validation Gate on POST Request",
+    "steps": [
+      { "label": "Raw JSON Body", "detail": "{\"price\": -5}" },
+      { "label": "Pydantic BaseModel", "detail": "Checks types + Field(gt=0)" },
+      { "label": "Invalid -> 422 JSON", "detail": "Route handler NEVER runs" },
+      { "label": "Valid -> Python Object", "detail": "Route receives typed `item`" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Using mutable defaults like `tags: list[str] = []` without `Field(default_factory=list)`? Or using Pydantic v1 `.dict()` in v2",
+      "whyWrong": "While Pydantic v2 protects simple list defaults, `Field(default_factory=list)` is explicit and safe everywhere; also in Pydantic v2, `.dict()` and `class Config:` are deprecated in favor of `.model_dump()` and `model_config = ConfigDict(...)`.",
+      "wrongCode": "data = item.dict()  # Deprecated in Pydantic v2",
+      "correctCode": "data = item.model_dump()"
+    },
+    {
+      "title": "Attaching a `BaseModel` parameter to a `@app.get` route expecting JSON body",
+      "whyWrong": "HTTP GET requests generally should not carry a request body (and browsers/proxies strip GET bodies). Use Query parameters or `@app.post` for JSON bodies.",
+      "wrongCode": "@app.get(\"/search\")\ndef search(body: SearchFilter): ...",
+      "correctCode": "@app.post(\"/search\")\ndef search(body: SearchFilter): ..."
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "How does Pydantic v2 differ from Pydantic v1 in FastAPI?",
+      "answer": "Pydantic v2 rewrote its core validation engine in Rust (`pydantic-core`, 5–50x faster), replaced `.dict()`/`.json()` with `.model_dump()`/`.model_dump_json()`, and replaced nested `class Config` with `model_config = ConfigDict(...)`."
+    },
+    {
+      "question": "What does `Field(default_factory=list)` do?",
+      "answer": "It calls `list()` freshly each time a model is instantiated so every model object gets its own independent list."
+    },
+    {
+      "question": "How do you reject unknown extra keys in incoming JSON?",
+      "answer": "Set `model_config = ConfigDict(extra='forbid')` on the `BaseModel`."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "pyd-e1",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Pydantic v2 Dict Conversion",
+      "description": "In Pydantic v2, which method converts a `BaseModel` instance into a standard Python dictionary?",
+      "options": ["item.to_dict()", "item.model_dump()", "item.as_json()", "dict.dump(item)"],
+      "correctOptionIndex": 1,
+      "hints": ["v2 prefixed model methods with `model_`."],
+      "explanation": "`model_dump()` replaces v1's `.dict()`."
+    },
+    {
+      "id": "pyd-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Enforcing Positive Price",
+      "description": "Which `Field` definition requires `price` to be strictly greater than `0`?",
+      "options": [
+        "price: float = Field(ge=0)",
+        "price: float = Field(gt=0)",
+        "price: float = Field(min_length=1)",
+        "price: float = Field(lt=0)"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["`ge=0` allows `0.0`; `gt=0` requires strictly `> 0`."],
+      "explanation": "`gt=0` rejects `0` and negative numbers."
+    },
+    {
+      "id": "pyd-m1",
+      "difficulty": "Medium",
+      "type": "Conceptual MCQ",
+      "title": "Strict Schema Rejecting Unknown Keys",
+      "description": "What configuration makes a Pydantic v2 model return a validation error if a client sends unexpected extra JSON fields?",
+      "options": [
+        "model_config = ConfigDict(extra='ignore')",
+        "model_config = ConfigDict(extra='forbid')",
+        "model_config = ConfigDict(extra='allow')",
+        "model_config = ConfigDict(strict=False)"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Think `'forbid'` vs `'ignore'`."],
+      "explanation": "`extra='forbid'` raises a validation error on any field not declared on the model."
+    },
+    {
+      "id": "pyd-m2",
+      "difficulty": "Medium",
+      "type": "Scenario Analysis",
+      "title": "Why `response_model` Matters on User Endpoints",
+      "description": "Your `UserInDB` model has `id`, `email`, and `hashed_password`. If you return `UserInDB` directly without `response_model=UserPublic` (which only has `id` and `email`), what happens?",
+      "options": [
+        "FastAPI automatically hides any field with `password` in its name",
+        "The endpoint leaks `hashed_password` in the JSON response",
+        "Pydantic refuses to serialize strings",
+        "Swagger UI deletes the route"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["FastAPI serializes every field on the returned object unless filtered by `response_model` or return type annotation."],
+      "explanation": "Always use a separate output schema (`response_model=UserPublic` or `-> UserPublic`) so sensitive fields are stripped."
+    },
+    {
+      "id": "pyd-c1",
+      "difficulty": "Challenging",
+      "type": "Scenario Analysis",
+      "title": "Type Coercion vs Strict Mode",
+      "description": "By default, Pydantic v2 parses JSON `{\"age\": \"25\"}` into `age: int = 25`. When would you enable `StrictInt` or `ConfigDict(strict=True)`?",
+      "options": [
+        "Never — coercion is always broken",
+        "When an API must strictly reject `\"25\"` (string) or `True` (bool) instead of coercing them into `int`",
+        "Only for GET query parameters (which are always strings in URLs!)",
+        "To disable OpenAPI docs"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Remember query/path params come from URL strings so you need coercion there, while strict JSON APIs may reject wrong JSON types."],
+      "explanation": "`strict=True` on JSON request bodies rejects type mismatches like strings or booleans passed to integer fields."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Subclass `BaseModel` to validate JSON request and response bodies.",
+      "Use `Field(gt=0, min_length=2, ...)` for bounds and OpenAPI examples.",
+      "Pydantic v2 uses `.model_dump()` and `ConfigDict(...)`."
+    ],
+    "summaryCode": "class Item(BaseModel):\n    name: str = Field(min_length=2)\n    price: float = Field(gt=0)"
+  }
+}

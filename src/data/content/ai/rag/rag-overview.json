@@ -1,0 +1,188 @@
+{
+  "title": "Retrieval-Augmented Generation (RAG)",
+  "subtitle": "Giving LLMs instant, up-to-date access to your private documents without expensive retraining",
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 20,
+  "language": "python",
+  "playgroundMode": "colab-guide",
+  "whatIsIt": "An LLM only knows what it memorized during pretraining — it does NOT know your company's private PDFs or yesterday's news, and it might 'hallucinate' (guess) if asked!\n\n**RAG** fixes this like an **open-book exam**: before asking the LLM to answer a question, your code searches your documents, grabs the 3 most relevant paragraphs, and pastes them straight into the prompt so the LLM answers accurately with citations!",
+  "realLifeExample": "Imagine asking a brilliant assistant about your school's new 2026 exam policy:\n- **Without RAG (Closed-book)**: Assistant guesses from memory and invents a wrong date.\n- **With RAG (Open-book)**: Assistant opens the official 2026 PDF, finds Page 4 paragraph 2, reads it, and answers accurately quoting Page 4!",
+  "whyDoWeNeedIt": "Fine-tuning an LLM every time a PDF changes is slow, costly, and still prone to hallucination. RAG updates knowledge in seconds just by updating a vector database, cuts hallucinations dramatically, and provides verifiable source citations.",
+  "technicalExplanation": "A RAG pipeline consists of two phases:\n1. **Offline Indexing**: Load documents -> split into overlapping chunks (e.g., 500 tokens, 50 overlap) -> embed each chunk into dense vectors -> store vectors + metadata in a Vector DB (`FAISS`, `ChromaDB`, `pgvector`).\n2. **Online Retrieval & Generation**: Embed the user query -> perform ANN cosine/inner-product similarity search (optionally rerank top-k with a cross-encoder) -> inject retrieved context into the LLM system prompt -> generate grounded response.",
+  "howDoesItWork": [
+    "Load PDFs, Markdown, or web docs and split them into manageable chunks with overlap.",
+    "Convert every chunk into a numerical meaning vector using an embedding model.",
+    "Store those vectors inside a vector database like FAISS or ChromaDB.",
+    "At query time, embed the user's question and retrieve the top-K closest chunks.",
+    "Send `[Question + Retrieved Chunks]` to the LLM instructing it to answer ONLY from that context."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "# Conceptual RAG Query Flow\ndocs = vector_db.similarity_search(query, k=4)\ncontext = \"\\n\\n\".join(d.page_content for d in docs)\nprompt = f\"Answer using ONLY the context below.\\nContext:\\n{context}\\n\\nQuestion: {query}\"\nanswer = llm.invoke(prompt)",
+    "parts": [
+      { "token": "similarity_search(query, k=4)", "meaning": "Finds top-4 semantically closest document chunks." },
+      { "token": "context", "meaning": "Grounded evidence injected into the prompt window." },
+      { "token": "Answer using ONLY...", "meaning": "Grounding instruction reducing hallucinations." }
+    ]
+  },
+  "playground": {
+    "starterCode": "# Run in Google Colab: Minimal FAISS RAG Retriever (open-source embeddings!)\n# !pip install -q sentence-transformers faiss-cpu\nfrom sentence_transformers import SentenceTransformer\nimport faiss, numpy as np\n\nchunks = [\n    \"CodeSaga awards 100 XP per completed lesson topic.\",\n    \"Python uses indentation instead of curly braces.\",\n    \"FAISS performs fast similarity search over dense vectors.\"\n]\n\nembedder = SentenceTransformer(\"all-MiniLM-L6-v2\")\nvecs = embedder.encode(chunks, normalize_embeddings=True).astype(\"float32\")\n\nindex = faiss.IndexFlatIP(vecs.shape[1])\nindex.add(vecs)\n\nq = embedder.encode([\"How much XP do I get for finishing a lesson?\"], normalize_embeddings=True).astype(\"float32\")\nscores, ids = index.search(q, k=1)\nprint(\"Top match:\", chunks[ids[0][0]], \"Score:\", round(float(scores[0][0]), 3))"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Simple Overlapping Text Chunker",
+      "code": "def chunk_text(text, size=200, overlap=40):\n    chunks = []\n    start = 0\n    while start < len(text):\n        chunks.append(text[start:start + size])\n        start += size - overlap\n    return chunks\n\nprint(len(chunk_text(\"A\" * 500)))",
+      "expectedOutput": "4",
+      "lineByLine": [
+        "Overlap preserves context at chunk boundaries so sentences aren't cleanly chopped in half."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Cosine Similarity Retrieval in Pure NumPy",
+      "code": "import numpy as np\n\ndocs = np.array([[1.0, 0.0], [0.0, 1.0], [0.8, 0.6]])\nquery = np.array([0.9, 0.1])\nscores = docs @ query / (np.linalg.norm(docs, axis=1) * np.linalg.norm(query))\nprint(\"Best doc index:\", int(np.argmax(scores)))",
+      "expectedOutput": "Best doc index: 0",
+      "lineByLine": [
+        "Normalized dot product measures semantic angle similarity between query and every document."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Grounded Prompt Builder with Source Citations",
+      "code": "def build_rag_prompt(question, retrieved_chunks):\n    formatted = \"\\n\".join(f\"[Source {i+1}] {c}\" for i, c in enumerate(retrieved_chunks))\n    return (\n        \"You are a helpful assistant. Answer strictly from the sources below. \"\n        \"If the answer is not in the sources, say 'I do not have enough information.'\\n\\n\"\n        f\"{formatted}\\n\\nQuestion: {question}\"\n    )\n\nprint(build_rag_prompt(\"What is XP?\", [\"Lessons grant 100 XP.\"]))",
+      "expectedOutput": "Formatted prompt with [Source 1] tags and anti-hallucination guardrail.",
+      "lineByLine": [
+        "Tagging `[Source 1]` lets the LLM cite exact evidence cleanly."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "End-to-End RAG Architecture",
+    "steps": [
+      { "label": "Documents", "detail": "PDF / Markdown / DB" },
+      { "label": "Chunk + Embed", "detail": "Vectors stored in FAISS / Chroma" },
+      { "label": "Query Search", "detail": "Top-K matching chunks retrieved" },
+      { "label": "LLM Generation", "detail": "Prompt + Context -> Cited Answer" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Making chunks too big or too small with zero overlap",
+      "whyWrong": "Huge chunks dilute embedding precision and bloat prompt tokens; tiny chunks lose surrounding meaning. A 300–600 token chunk with 10–15% overlap is a great starting default.",
+      "wrongCode": "chunks = text.split('.')  # Tiny contextless fragments!",
+      "correctCode": "# RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)"
+    },
+    {
+      "title": "Using DIFFERENT embedding models for indexing and querying",
+      "whyWrong": "Vectors from two different models live in completely incompatible vector spaces — similarity search becomes random garbage!",
+      "wrongCode": "# Index with OpenAI embeddings, query with MiniLM",
+      "correctCode": "# Always use the EXACT same embedding model for indexing and querying"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "When should you use RAG vs Fine-Tuning?",
+      "answer": "Use RAG to inject dynamic, factual, private, or frequently changing knowledge with citations. Use Fine-Tuning to teach a model a specialized style, tone, domain vocabulary, or structured output behavior."
+    },
+    {
+      "question": "Why does Hybrid Search (BM25 + Vector) often beat pure vector search?",
+      "answer": "Dense embeddings excel at semantic synonyms ('car' ~ 'automobile') but struggle with exact product SKUs, error codes, or acronyms (`ERR_409`), which keyword BM25 catches reliably."
+    },
+    {
+      "question": "What are the main metrics in RAG evaluation (RAGAS)?",
+      "answer": "Context Precision & Context Recall (did retrieval fetch the right chunks?) and Faithfulness & Answer Relevance (did the LLM stick to the retrieved context without hallucinating?)."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "rag-e1",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Why Use Chunk Overlap?",
+      "description": "Why do RAG pipelines overlap consecutive text chunks (e.g., 500 chars with 50-char overlap)?",
+      "options": [
+        "To make the database twice as expensive",
+        "To preserve sentence/idea continuity across chunk boundaries",
+        "To delete duplicate words automatically",
+        "To convert text into images"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Think about what happens if a key fact gets split right at character 500."],
+      "explanation": "Overlap ensures facts spanning a split boundary stay intact in at least one chunk."
+    },
+    {
+      "id": "rag-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Core Purpose of Vector Databases",
+      "description": "What problem do vector databases like FAISS and ChromaDB solve in RAG?",
+      "options": [
+        "Fast nearest-neighbor similarity search over high-dimensional embedding vectors",
+        "Compiling Python into C++",
+        "Rendering CSS animations",
+        "Training GPT-4 from scratch"
+      ],
+      "correctOptionIndex": 0,
+      "hints": ["They store embeddings and retrieve the top-K closest vectors quickly."],
+      "explanation": "Vector stores index embeddings so semantic similarity queries run in milliseconds."
+    },
+    {
+      "id": "rag-m1",
+      "difficulty": "Medium",
+      "type": "Scenario Analysis",
+      "title": "Debugging Empty/Irrelevant RAG Answers",
+      "description": "Users ask about error code `XJ-904`, which exists inside your docs, yet semantic embedding search misses it. What upgrade fixes exact-ID lookups best?",
+      "options": [
+        "Increase temperature to 1.8",
+        "Add Hybrid Search combining keyword (BM25) + vector search",
+        "Remove chunk overlap",
+        "Switch to a smaller context window"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Dense embeddings blur exact alphanumeric codes; lexical search excels at exact tokens."],
+      "explanation": "Hybrid retrieval combines exact keyword matching (BM25) with semantic vector search."
+    },
+    {
+      "id": "rag-m2",
+      "difficulty": "Medium",
+      "type": "Scenario Analysis",
+      "title": "Role of a Cross-Encoder Reranker",
+      "description": "Why do production RAG systems fetch `top_k = 25` candidates from FAISS and then pass them through a Reranker to keep `top_n = 4`?",
+      "options": [
+        "Bi-encoder vector search is fast for broad recall; a cross-encoder jointly scores query+doc for much higher precision on the final 4 chunks",
+        "Rerankers delete the vector database after every query",
+        "Rerankers shrink the LLM weights",
+        "FAISS cannot return 4 items directly"
+      ],
+      "correctOptionIndex": 0,
+      "hints": ["Two-stage retrieval balances speed (recall) and deep interaction accuracy (precision)."],
+      "explanation": "Two-stage retrieval (fast vector recall -> accurate cross-encoder reranking) boosts answer accuracy without scanning the whole corpus slowly."
+    },
+    {
+      "id": "rag-c1",
+      "difficulty": "Challenging",
+      "type": "Scenario Analysis",
+      "title": "Diagnosing RAG Failure Mode",
+      "description": "Your RAG evaluation shows: Context Recall = 0.95 (right paragraphs ARE retrieved), Context Precision = 0.90, yet Faithfulness = 0.40 (the LLM still invents numbers not in the chunks). Where is the bottleneck?",
+      "options": [
+        "The chunk size is too small",
+        "The vector database is broken",
+        "Generation/Prompting — the LLM is ignoring retrieved context and hallucinating",
+        "Document loading failed"
+      ],
+      "correctOptionIndex": 2,
+      "hints": ["Retrieval succeeded (0.95 recall); the failure happened at the final answer step."],
+      "explanation": "Low Faithfulness alongside high Context Recall points directly to prompt grounding / LLM instruction-following rather than retrieval."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "RAG = Retrieve relevant chunks -> Inject into prompt -> Generate grounded answer.",
+      "Always use the exact same embedding model for indexing and querying.",
+      "Combine Hybrid Search + Reranking + strict grounding prompts for production quality."
+    ],
+    "summaryCode": "docs = retriever.search(query, k=4)\nans = llm.generate(prompt_with_context(docs, query))"
+  }
+}

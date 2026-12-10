@@ -1,0 +1,178 @@
+{
+  "title": "React useState Hook",
+  "subtitle": "Giving functional React components their own live memory that automatically updates the UI",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 15,
+  "language": "javascript",
+  "playgroundMode": "react-guide",
+  "whatIsIt": "`useState` is how a React component remembers things that change over time — like a counter value, what the user typed in a search box, or whether a modal is open.\n\nWhen you update state using its setter function (`setCount`), React automatically re-renders your component so the screen stays in sync!",
+  "realLifeExample": "Think of a scoreboard at a cricket match:\n- `const [runs, setRuns] = useState(0);`\n- `runs` is the number currently displayed on the stadium screen.\n- `setRuns(runs + 6)` is the operator pressing the '+6' button — which updates the memory AND refreshes the stadium screen automatically!",
+  "whyDoWeNeedIt": "Plain local variables (`let count = 0`) reset back to `0` on every render and never tell React to redraw the screen. `useState` persists values across renders and triggers UI updates.",
+  "technicalExplanation": "`useState(initialValue)` returns a 2-element tuple `[state, setState]` stored in React's internal fiber hook list by call order. Calling `setState` schedules a re-render with the new value (using `Object.is` equality to bail out if unchanged). State updates are **asynchronous and batched**, so passing an updater callback `setCount(prev => prev + 1)` guarantees reading the latest queued state.",
+  "howDoesItWork": [
+    "Import `{ useState } from 'react'` at the top of your component.",
+    "Call `const [value, setValue] = useState(initialValue)` at the top level of your component.",
+    "Read `value` inside JSX to display it.",
+    "Call `setValue(newValue)` (or `setValue(prev => ...)`) inside event handlers — never mutate state directly!"
+  ],
+  "syntax": {
+    "language": "javascript",
+    "code": "import { useState } from 'react';\n\nfunction Counter() {\n  const [count, setCount] = useState(0);\n  return <button onClick={() => setCount(c => c + 1)}>Count: {count}</button>;\n}",
+    "parts": [
+      { "token": "count", "meaning": "Current state value for this render." },
+      { "token": "setCount", "meaning": "Setter function that schedules a re-render with the next value." },
+      { "token": "useState(0)", "meaning": "Sets the initial value (`0`) only on the very first mount." }
+    ]
+  },
+  "playground": {
+    "starterCode": "import { useState } from 'react';\n\nexport default function BountyCounter() {\n  const [bounty, setBounty] = useState(100);\n\n  return (\n    <div className=\"p-4 space-y-3\">\n      <h2 className=\"text-xl font-bold\">Bounty: {bounty}M Berries</h2>\n      <button onClick={() => setBounty(prev => prev + 50)}>\n        +50M Boost\n      </button>\n    </div>\n  );\n}"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Toggle Dark/Light Status",
+      "code": "import { useState } from 'react';\n\nfunction ToggleSwitch() {\n  const [isOpen, setIsOpen] = useState(false);\n  return (\n    <button onClick={() => setIsOpen(prev => !prev)}>\n      {isOpen ? 'Gate Open' : 'Gate Closed'}\n    </button>\n  );\n}",
+      "expectedOutput": "Clicking toggles text between 'Gate Closed' and 'Gate Open'.",
+      "lineByLine": [
+        "`prev => !prev` flips the boolean cleanly based on the latest state."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Controlled Text Input",
+      "code": "import { useState } from 'react';\n\nfunction NameInput() {\n  const [name, setName] = useState('');\n  return (\n    <div>\n      <input value={name} onChange={(e) => setName(e.target.value)} />\n      <p>Ahoy, {name || 'Stranger'}!</p>\n    </div>\n  );\n}",
+      "expectedOutput": "Greeting updates live with every keystroke.",
+      "lineByLine": [
+        "Setting `value={name}` and `onChange` makes React the single source of truth."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Immutable Array State (Todo List)",
+      "code": "import { useState } from 'react';\n\nfunction CrewTodos() {\n  const [tasks, setTasks] = useState(['Chart map']);\n\n  const addTask = (text) => {\n    setTasks(prev => [...prev, text]);\n  };\n\n  const removeTask = (idx) => {\n    setTasks(prev => prev.filter((_, i) => i !== idx));\n  };\n\n  return <div>{tasks.length} tasks</div>;\n}",
+      "expectedOutput": "Adds and removes tasks immutably using spread `[...prev, text]` and `.filter()`.",
+      "lineByLine": [
+        "Never use `tasks.push()` on React state! Always create a new array reference."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "React State Update Cycle",
+    "steps": [
+      { "label": "1. User Event", "detail": "onClick calls setCount(c => c + 1)" },
+      { "label": "2. Schedule Update", "detail": "React queues next state value" },
+      { "label": "3. Re-render", "detail": "Component function runs with new count" },
+      { "label": "4. Commit DOM", "detail": "Only changed text updates on screen" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Mutating an array or object state directly",
+      "whyWrong": "React compares references with `Object.is`. If you mutate `items.push(x)` and call `setItems(items)`, the array reference is identical, so React skips re-rendering!",
+      "wrongCode": "items.push('Sword');\nsetItems(items); // Same reference -> no re-render!",
+      "correctCode": "setItems(prev => [...prev, 'Sword']);"
+    },
+    {
+      "title": "Reading state immediately after calling `setState`",
+      "whyWrong": "State setters schedule the next render; the current `count` variable stays fixed for the rest of the current function call.",
+      "wrongCode": "setCount(count + 1);\nconsole.log(count); // Still logs OLD value!",
+      "correctCode": "const next = count + 1;\nsetCount(next);\nconsole.log(next);"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Why should you use the functional updater `setCount(prev => prev + 1)`?",
+      "answer": "Because React batches state updates. If you call `setCount(count + 1)` three times in one handler, `count` stays stale and it only increments by 1. Using `prev => prev + 1` reads each queued value, incrementing by 3."
+    },
+    {
+      "question": "Why must hooks like `useState` never be called inside `if` statements or loops?",
+      "answer": "React identifies each hook by the exact order it is called across renders. Conditional calls shift hook indices and corrupt state mapping."
+    },
+    {
+      "question": "What is lazy initial state in `useState(() => compute())`?",
+      "answer": "Passing a function instead of a value tells React to execute that initializer only once on initial mount, avoiding expensive recalculation (like `localStorage.getItem`) on every re-render."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "ust-e1",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Correct State Update",
+      "description": "Given `const [score, setScore] = useState(0);`, how should you update `score` to `10`?",
+      "options": ["score = 10", "useState(10)", "setScore(10)", "this.state.score = 10"],
+      "correctOptionIndex": 2,
+      "hints": ["Always use the second item returned by `useState`."],
+      "explanation": "`setScore(10)` triggers a re-render with the new state."
+    },
+    {
+      "id": "ust-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Updating Arrays Immutably",
+      "description": "Which line properly adds `'Nami'` to `const [crew, setCrew] = useState(['Luffy'])`?",
+      "options": [
+        "crew.push('Nami'); setCrew(crew);",
+        "setCrew([...crew, 'Nami']);",
+        "setCrew(crew.push('Nami'));",
+        "crew[1] = 'Nami';"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["`push()` mutates and returns the new length number, not an array!"],
+      "explanation": "Spreading `[...crew, 'Nami']` creates a fresh array reference that React detects cleanly."
+    },
+    {
+      "id": "ust-m1",
+      "difficulty": "Medium",
+      "type": "Conceptual MCQ",
+      "title": "Triple Increment Gotcha",
+      "description": "If `count` is `0` and a click handler runs:\n```js\nsetCount(count + 1);\nsetCount(count + 1);\nsetCount(count + 1);\n```\nWhat will `count` be after the re-render?",
+      "options": ["3", "1", "0", "Error"],
+      "correctOptionIndex": 1,
+      "hints": ["`count` stays `0` during all three calls in the same snapshot."],
+      "explanation": "All three calls pass `0 + 1 = 1`. Use `setCount(c => c + 1)` to reach `3`."
+    },
+    {
+      "id": "ust-m2",
+      "difficulty": "Medium",
+      "type": "Scenario Analysis",
+      "title": "Lazy Initialization for LocalStorage",
+      "description": "Your component runs `const [prefs, setPrefs] = useState(JSON.parse(localStorage.getItem('prefs')))`. Why is `useState(() => JSON.parse(localStorage.getItem('prefs')))` better?",
+      "options": [
+        "It skips reading localStorage on every re-render, running only once on mount",
+        "It automatically writes changes back to localStorage",
+        "It prevents React from re-rendering when `setPrefs` is called",
+        "It turns `useState` into an async hook"
+      ],
+      "correctOptionIndex": 0,
+      "hints": ["Passing a function to `useState` is called lazy initialization."],
+      "explanation": "Without the arrow wrapper, `JSON.parse(localStorage.getItem(...))` re-runs on every single render even though React discards the result after mount."
+    },
+    {
+      "id": "ust-c1",
+      "difficulty": "Challenging",
+      "type": "Scenario Analysis",
+      "title": "Updating Nested Object State",
+      "description": "Given `const [user, setUser] = useState({ name: 'Zoro', stats: { hp: 100, atk: 50 } });`, which snippet immutably increases `hp` to `120` without losing `atk` or `name`?",
+      "options": [
+        "setUser({ stats: { hp: 120 } })",
+        "user.stats.hp = 120; setUser(user);",
+        "setUser(prev => ({ ...prev, stats: { ...prev.stats, hp: 120 } }))",
+        "setUser({ ...user, hp: 120 })"
+      ],
+      "correctOptionIndex": 2,
+      "hints": ["Spread BOTH the outer `user` object and the inner `stats` object."],
+      "explanation": "Nested objects must be copied at every updated level so sibling fields (`name`, `atk`) are preserved."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "`const [val, setVal] = useState(init)` stores component memory across renders.",
+      "Use `prev => ...` when the next state depends on the previous state.",
+      "Always replace objects/arrays immutably (`...spread`, `.map`, `.filter`).",
+      "Only call hooks at the top level of React function components."
+    ],
+    "summaryCode": "const [count, setCount] = useState(0);\nsetCount(prev => prev + 1);"
+  }
+}

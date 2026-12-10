@@ -1,0 +1,180 @@
+{
+  "title": "Gradient Descent",
+  "subtitle": "The core optimization algorithm that trains linear models, neural networks, and LLMs step-by-step",
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 18,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "Imagine you are blindfolded on a foggy mountain and want to walk down to the lowest valley. You feel the slope under your boots and take a small step **downhill**. Repeat that enough times and you reach the bottom!\n\nIn AI, the mountain height is your **error (loss)**, and **Gradient Descent** is the algorithm that nudges model weights downhill until predictions become accurate.",
+  "realLifeExample": "Tuning the volume knob on speakers while listening for the sweet spot: if it's too loud, turn slightly down; if too quiet, turn slightly up — making smaller adjustments as you get closer instead of twisting violently from 0 to 100!",
+  "whyDoWeNeedIt": "Modern neural networks and LLMs have millions or billions of weights, so you cannot solve their best values with a single neat algebra formula. Gradient Descent scales to billions of parameters efficiently.",
+  "technicalExplanation": "Gradient Descent iteratively updates parameters `theta` in the opposite direction of the gradient of the differentiable loss function `J(theta)`: `theta := theta - lr * grad(J(theta))`. The **learning rate** `lr` (`alpha`) controls step size. Variants include **Batch GD** (full dataset), **Stochastic GD** (1 sample), and **Mini-batch GD** (small batches like 32 or 64 samples, standard in PyTorch).",
+  "howDoesItWork": [
+    "Initialize model parameters (e.g., `w = 0.0, b = 0.0`) randomly or at zero.",
+    "Make predictions and compute how wrong they are using a Loss Function (e.g., MSE).",
+    "Compute the derivative (gradient) telling you which direction increases loss.",
+    "Update every parameter opposite to the gradient: `w = w - lr * dw`.",
+    "Repeat for `epochs` iterations until loss stops decreasing (convergence)."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "# Core update rule\nfor epoch in range(epochs):\n    grad = compute_gradient(w)\n    w = w - learning_rate * grad",
+    "parts": [
+      { "token": "grad", "meaning": "Slope of loss with respect to parameter `w`." },
+      { "token": "learning_rate", "meaning": "Step size multiplier (e.g. `0.01`). Too big overshoots; too small crawls." },
+      { "token": "- lr * grad", "meaning": "Minus sign moves DOWNHILL toward minimum loss." }
+    ]
+  },
+  "playground": {
+    "starterCode": "# Minimize f(x) = (x - 4)^2 starting at x = 0\nx = 0.0\nlr = 0.1\nfor step in range(1, 21):\n    grad = 2 * (x - 4)   # derivative of (x - 4)^2\n    x = x - lr * grad\n    if step in (1, 5, 10, 20):\n        print(f\"Step {step:>2}: x = {x:.4f}, loss = {(x-4)**2:.6f}\")"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Finding the Minimum of a Parabola",
+      "code": "x = 10.0\nlr = 0.2\nfor _ in range(15):\n    grad = 2 * x  # derivative of x^2\n    x -= lr * grad\nprint(\"Final x near 0:\", round(x, 5))",
+      "expectedOutput": "Final x near 0: 0.00028",
+      "lineByLine": [
+        "Slope of `x^2` is `2*x`. Moving `-0.2 * 2*x` shrinks `x` toward 0 exponentially."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Fitting Slope `w` on Synthetic Data",
+      "code": "X = [1, 2, 3, 4]\ny = [3, 6, 9, 12]  # True pattern: y = 3x\nw = 0.0\nlr = 0.05\nfor _ in range(50):\n    preds = [w * xi for xi in X]\n    dw = (2 / len(X)) * sum((p - yi) * xi for p, yi, xi in zip(preds, y, X))\n    w -= lr * dw\nprint(\"Learned w:\", round(w, 4))",
+      "expectedOutput": "Learned w: 3.0",
+      "lineByLine": [
+        "Computes MSE gradient `dw` across all 4 samples and discovers `w = 3.0` automatically!"
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Comparing Too-Small vs Too-Large Learning Rate",
+      "code": "def run_gd(lr, steps=10):\n    x = 5.0\n    for _ in range(steps):\n        x -= lr * (2 * x)\n    return round(x, 4)\n\nprint(\"lr=0.01 (slow):\", run_gd(0.01))\nprint(\"lr=0.3  (good):\", run_gd(0.3))\nprint(\"lr=1.1  (diverges!):\", run_gd(1.1))",
+      "expectedOutput": "lr=0.01 (slow): 4.0854\nlr=0.3  (good): 0.0005\nlr=1.1  (diverges!): 30.9587",
+      "lineByLine": [
+        "Shows why tuning learning rate is crucial: `lr=1.1` overshoots the valley and explodes outward!"
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "The Gradient Descent Training Loop",
+    "steps": [
+      { "label": "Forward Pass", "detail": "Predict y_hat using current w" },
+      { "label": "Compute Loss", "detail": "Measure error (y_hat - y)^2" },
+      { "label": "Compute Gradient", "detail": "Find slope dLoss / dw" },
+      { "label": "Update Weights", "detail": "w = w - lr * gradient" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Setting the learning rate too high",
+      "whyWrong": "A huge step leaps right across the minimum onto a steeper wall on the opposite side, causing loss to bounce wildly or become `NaN`.",
+      "wrongCode": "lr = 2.0  # Loss explodes!",
+      "correctCode": "lr = 0.01  # Smooth convergence"
+    },
+    {
+      "title": "Forgetting to scale input features before Gradient Descent",
+      "whyWrong": "When one feature ranges 0–1 and another ranges 0–1,000,000, the loss valley becomes a narrow canyon where GD zig-zags slowly. Standardize features first!",
+      "wrongCode": "# Training GD directly on raw unscaled sqft & bedrooms",
+      "correctCode": "# Standardize X to mean 0, std 1 before running GD"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Why do we subtract the gradient (`w - lr * grad`) instead of adding it?",
+      "answer": "The gradient points in the direction of steepest *increase* of the function. To minimize loss, we step in the opposite direction (`-grad`)."
+    },
+    {
+      "question": "Compare Batch GD, Stochastic GD (SGD), and Mini-batch GD.",
+      "answer": "Batch GD computes gradient over the full dataset (smooth but slow on big data). SGD updates on 1 sample at a time (fast but noisy). Mini-batch GD uses 32–256 samples per step, giving hardware GPU parallelism and stable convergence."
+    },
+    {
+      "question": "What happens if the learning rate is too small vs too large?",
+      "answer": "Too small: training crawls slowly and may get stuck in shallow plateaus. Too large: steps overshoot the minimum and loss diverges."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "gd-e1",
+      "difficulty": "Easy",
+      "title": "Single Step of Gradient Descent",
+      "description": "Write `gd_step(x, grad, lr)` returning the updated parameter `x - lr * grad`.",
+      "exampleInput": "gd_step(10.0, 4.0, 0.1)",
+      "exampleOutput": "9.6",
+      "starterCode": "def gd_step(x, grad, lr):\n    pass\n",
+      "testCases": [
+        { "description": "10 - 0.1*4 = 9.6", "testCode": "assert abs(gd_step(10.0, 4.0, 0.1) - 9.6) < 1e-9" }
+      ],
+      "hints": ["Return `x - lr * grad`."],
+      "solution": "def gd_step(x, grad, lr):\n    return x - lr * grad",
+      "explanation": "Applies the fundamental gradient descent update equation."
+    },
+    {
+      "id": "gd-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Direction of Minimum",
+      "description": "At `w = 5`, the gradient `dLoss/dw` is `+12`. Should `w` increase or decrease to lower the loss?",
+      "options": ["Increase w", "Decrease w", "Keep w unchanged", "Multiply w by 12"],
+      "correctOptionIndex": 1,
+      "hints": ["Remember `w_new = w - lr * (+12)`."],
+      "explanation": "Positive slope means loss increases to the right, so moving left (decreasing `w`) reduces loss."
+    },
+    {
+      "id": "gd-m1",
+      "difficulty": "Medium",
+      "title": "Minimize Quadratic Function",
+      "description": "Write `minimize_shifted_square(target, start, lr, steps)` using GD on `f(x) = (x - target)^2` (gradient `2 * (x - target)`) and return final `x`.",
+      "exampleInput": "minimize_shifted_square(7.0, 0.0, 0.1, 50)",
+      "exampleOutput": "~7.0",
+      "starterCode": "def minimize_shifted_square(target, start, lr, steps):\n    pass\n",
+      "testCases": [
+        { "description": "Converges within 1e-3 of 7.0", "testCode": "assert abs(minimize_shifted_square(7.0, 0.0, 0.1, 50) - 7.0) < 1e-3" }
+      ],
+      "hints": ["Loop `steps` times: `x -= lr * (2 * (x - target))`."],
+      "solution": "def minimize_shifted_square(target, start, lr, steps):\n    x = start\n    for _ in range(steps):\n        x -= lr * (2 * (x - target))\n    return x",
+      "explanation": "Steers `x` straight toward `target`, where the derivative becomes 0."
+    },
+    {
+      "id": "gd-m2",
+      "difficulty": "Medium",
+      "title": "Compute MSE Gradient for y = w * x",
+      "description": "Write `mse_grad_w(X, y, w)` returning `(2 / n) * sum((w * xi - yi) * xi)`.",
+      "exampleInput": "mse_grad_w([1, 2], [2, 4], 1.0)",
+      "exampleOutput": "-5.0",
+      "starterCode": "def mse_grad_w(X, y, w):\n    pass\n",
+      "testCases": [
+        { "description": "Computes -5.0", "testCode": "assert abs(mse_grad_w([1, 2], [2, 4], 1.0) - (-5.0)) < 1e-9" },
+        { "description": "Zero gradient at exact w=2", "testCode": "assert abs(mse_grad_w([1, 2], [2, 4], 2.0)) < 1e-9" }
+      ],
+      "hints": ["Use `sum((w * xi - yi) * xi for xi, yi in zip(X, y)) * 2 / len(X)`."],
+      "solution": "def mse_grad_w(X, y, w):\n    n = len(X)\n    return (2 / n) * sum((w * xi - yi) * xi for xi, yi in zip(X, y))",
+      "explanation": "Exact partial derivative of Mean Squared Error with respect to weight `w`."
+    },
+    {
+      "id": "gd-c1",
+      "difficulty": "Challenging",
+      "title": "Train 1D Linear Model from Scratch",
+      "description": "Write `fit_line(X, y, lr=0.01, epochs=1000)` starting `w = 0.0, b = 0.0` using Gradient Descent on MSE and return `(w, b)`.",
+      "exampleInput": "X=[1,2,3,4], y=[5,7,9,11] (true: 2x + 3)",
+      "exampleOutput": "(~2.0, ~3.0)",
+      "starterCode": "def fit_line(X, y, lr=0.01, epochs=1000):\n    w, b = 0.0, 0.0\n    # Update w and b for `epochs` iterations\n    return w, b\n",
+      "testCases": [
+        { "description": "Fits y = 2x + 3 closely", "testCode": "w, b = fit_line([1,2,3,4], [5,7,9,11], 0.02, 1500)\nassert abs(w - 2.0) < 0.05 and abs(b - 3.0) < 0.05" }
+      ],
+      "hints": ["`err = (w * xi + b) - yi`; `dw = (2/n) * sum(err * xi)`; `db = (2/n) * sum(err)`."],
+      "solution": "def fit_line(X, y, lr=0.01, epochs=1000):\n    w, b = 0.0, 0.0\n    n = len(X)\n    for _ in range(epochs):\n        dw = db = 0.0\n        for xi, yi in zip(X, y):\n            err = (w * xi + b) - yi\n            dw += err * xi\n            db += err\n        w -= lr * (2 / n) * dw\n        b -= lr * (2 / n) * db\n    return w, b",
+      "explanation": "Simultaneously updates slope `w` and intercept `b` along the MSE gradient."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Update rule: `theta = theta - lr * gradient`.",
+      "Mini-batch GD is the standard workhorse in Deep Learning.",
+      "Feature scaling prevents zig-zagging and speeds up convergence."
+    ],
+    "summaryCode": "w -= lr * dw\nb -= lr * db"
+  }
+}

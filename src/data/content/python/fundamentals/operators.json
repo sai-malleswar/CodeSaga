@@ -1,0 +1,201 @@
+{
+  "title": "All Types of Operators in Python",
+  "subtitle": "Arithmetic, comparison, logical, assignment, membership, identity, and bitwise operators",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 16,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "Operators are special symbols like `+`, `>`, `and`, or `in` that tell Python to do something with values — like adding two numbers, comparing scores, or checking whether an item exists inside a backpack.",
+  "realLifeExample": "Imagine checking if a ninja can enter an S-rank dungeon:\n- `chakra >= 500` (Comparison: enough power?)\n- `has_key and not injured` (Logical: has key AND not hurt?)\n- `'kunai' in bag` (Membership: is kunai in the bag?)\n- `gold += 100` (Assignment: add 100 reward gold)",
+  "whyDoWeNeedIt": "Operators are the action verbs of programming. Every calculation, condition, loop check, and filter relies on operators.",
+  "technicalExplanation": "Python organizes operators into 7 categories with strict operator precedence (PEMDAS-style, where `**` > unary `-` > `* / // %` > `+ -` > comparisons > `not` > `and` > `or`). Logical operators `and` and `or` use **short-circuit evaluation**, returning the deciding operand itself rather than forcing a boolean.",
+  "howDoesItWork": [
+    "Arithmetic (`+`, `-`, `*`, `/`, `//`, `%`, `**`) performs math (`/` always returns float; `//` is floor division; `%` is remainder).",
+    "Comparison (`==`, `!=`, `<`, `<=`, `>`, `>=`) returns `True` or `False`.",
+    "Logical (`and`, `or`, `not`) combines boolean conditions with short-circuiting.",
+    "Assignment (`=`, `+=`, `-=`, `*=`, `//=`, `%=`) updates variables in place.",
+    "Membership (`in`, `not in`) checks if a value is inside a string/list/set/dict.",
+    "Identity (`is`, `is not`) checks whether two variables point to the EXACT same object in memory.",
+    "Bitwise (`&`, `|`, `^`, `~`, `<<`, `>>`) operates directly on binary bits."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "# Arithmetic: 7 // 2 == 3, 7 % 2 == 1, 2 ** 3 == 8\n# Logical: (age >= 18) and has_id\n# Membership: 'a' in 'cat'\n# Identity: val is None",
+    "parts": [
+      { "token": "// and %", "meaning": "`//` gives quotient (floor division), `%` gives remainder (modulo)." },
+      { "token": "**", "meaning": "Exponentiation (power), e.g., `2 ** 4 == 16`." },
+      { "token": "and / or / not", "meaning": "Logical operators (never `&&`, `||`, `!`)." },
+      { "token": "in / is", "meaning": "`in` checks containment; `is` checks memory identity." }
+    ]
+  },
+  "playground": {
+    "starterCode": "a, b = 17, 5\nprint(\"Division /:\", a / b)\nprint(\"Floor //:\", a // b)\nprint(\"Remainder %:\", a % b)\nprint(\"Power **:\", 2 ** 5)\nprint(\"Membership:\", \"Code\" in \"CodeSaga\")"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Arithmetic & Modulo Operators",
+      "code": "total_minutes = 135\nhours = total_minutes // 60\nminutes = total_minutes % 60\nprint(f\"{hours}h {minutes}m\")",
+      "expectedOutput": "2h 15m",
+      "lineByLine": [
+        "Line 2: `//` divides and drops the remainder -> `2` full hours.",
+        "Line 3: `%` grabs the leftover minutes -> `15`."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Chained Comparisons & Logical Short-Circuiting",
+      "code": "score = 84\n# Python allows chained math comparisons!\nis_b_grade = 80 <= score < 90\nprint(\"B Grade:\", is_b_grade)\n\n# Default fallback using `or` short-circuiting\nnickname = \"\"\ndisplay = nickname or \"Anonymous Ninja\"\nprint(display)",
+      "expectedOutput": "B Grade: True\nAnonymous Ninja",
+      "lineByLine": [
+        "Line 3: `80 <= score < 90` means `80 <= score and score < 90`.",
+        "Line 8: Since `\"\"` is falsy, `or` evaluates and returns `\"Anonymous Ninja\"`."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Bitwise Even/Odd Check & Identity vs Equality",
+      "code": "n = 14\nprint(\"Even via %:\", n % 2 == 0)\nprint(\"Even via &:\", (n & 1) == 0)\n\nx = [1, 2]\ny = [1, 2]\nprint(\"x == y:\", x == y)   # same values\nprint(\"x is y:\", x is y)   # different list objects in RAM",
+      "expectedOutput": "Even via %: True\nEven via &: True\nx == y: True\nx is y: False",
+      "lineByLine": [
+        "Line 3: Last binary bit of every even number is `0`, so `n & 1 == 0`.",
+        "Lines 7-8: `==` compares contents; `is` checks if both variables point to the exact same object."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "table",
+    "title": "The 7 Python Operator Families",
+    "headers": ["Category", "Operators", "Example", "Result"],
+    "rows": [
+      ["Arithmetic", "+ - * / // % **", "10 // 3, 10 % 3", "3, 1"],
+      ["Assignment", "= += -= *= //= %=", "x += 5", "x = x + 5"],
+      ["Comparison", "== != > < >= <=", "5 != 3", "True"],
+      ["Logical", "and or not", "True and False", "False"],
+      ["Membership", "in, not in", "'py' in 'python'", "True"],
+      ["Identity", "is, is not", "x is None", "True/False"],
+      ["Bitwise", "& | ^ ~ << >>", "5 & 3, 1 << 3", "1, 8"]
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Using `^` for exponentiation instead of `**`",
+      "whyWrong": "In Python, `^` is bitwise XOR, NOT power! `2 ^ 3` equals `1`, whereas `2 ** 3` equals `8`.",
+      "wrongCode": "cube = 2 ^ 3  # 1!",
+      "correctCode": "cube = 2 ** 3  # 8"
+    },
+    {
+      "title": "Using `is` to compare numbers or strings instead of `==`",
+      "whyWrong": "`is` checks object identity, not value equality. Only use `is` for `None`, `True`, `False`.",
+      "wrongCode": "a = 1000\nb = int(\"1000\")\nprint(a is b)  # Can be False!",
+      "correctCode": "a = 1000\nb = int(\"1000\")\nprint(a == b)  # Always True"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What is the difference between `/` and `//` in Python 3?",
+      "answer": "`/` always performs true floating-point division (e.g., `6 / 2 == 3.0`), whereas `//` performs floor division returning the largest integer less than or equal to the quotient (`-7 // 2 == -4`)."
+    },
+    {
+      "question": "What is the difference between `==` and `is`?",
+      "answer": "`==` checks value equality (calls `__eq__`), whereas `is` checks identity (`id(a) == id(b)` — whether both point to the exact same object in memory)."
+    },
+    {
+      "question": "Explain short-circuit evaluation in `and` and `or`.",
+      "answer": "In `A and B`, if `A` is falsy, `B` is never evaluated and `A` is returned. In `A or B`, if `A` is truthy, `B` is never evaluated and `A` is returned."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "op-e1",
+      "difficulty": "Easy",
+      "title": "Extract Last Digit",
+      "description": "Write a function `last_digit(n)` that returns the last digit of a positive integer `n` using modulo `%`.",
+      "exampleInput": "last_digit(587)",
+      "exampleOutput": "7",
+      "starterCode": "def last_digit(n):\n    pass\n",
+      "testCases": [
+        { "description": "587 -> 7", "testCode": "assert last_digit(587) == 7" },
+        { "description": "40 -> 0", "testCode": "assert last_digit(40) == 0" }
+      ],
+      "hints": ["`n % 10` always gives the last decimal digit."],
+      "solution": "def last_digit(n):\n    return n % 10",
+      "explanation": "Dividing by 10 leaves the ones digit as the remainder."
+    },
+    {
+      "id": "op-e2",
+      "difficulty": "Easy",
+      "title": "Check Even Number",
+      "description": "Write `is_even(n)` returning `True` if `n` is even and `False` otherwise.",
+      "exampleInput": "is_even(14)",
+      "exampleOutput": "True",
+      "starterCode": "def is_even(n):\n    pass\n",
+      "testCases": [
+        { "description": "14 is even", "testCode": "assert is_even(14) is True" },
+        { "description": "7 is odd", "testCode": "assert is_even(7) is False" }
+      ],
+      "hints": ["Check `n % 2 == 0`."],
+      "solution": "def is_even(n):\n    return n % 2 == 0",
+      "explanation": "Even integers have remainder 0 when divided by 2."
+    },
+    {
+      "id": "op-m1",
+      "difficulty": "Medium",
+      "title": "Leap Year Checker",
+      "description": "Write `is_leap_year(year)` returning `True` if `year` is divisible by 400, OR divisible by 4 and NOT divisible by 100.",
+      "exampleInput": "is_leap_year(2024)",
+      "exampleOutput": "True",
+      "starterCode": "def is_leap_year(year):\n    pass\n",
+      "testCases": [
+        { "description": "2024 -> True", "testCode": "assert is_leap_year(2024) is True" },
+        { "description": "1900 -> False", "testCode": "assert is_leap_year(1900) is False" },
+        { "description": "2000 -> True", "testCode": "assert is_leap_year(2000) is True" }
+      ],
+      "hints": ["Combine `%`, `==`, `!=`, `and`, `or`."],
+      "solution": "def is_leap_year(year):\n    return (year % 400 == 0) or (year % 4 == 0 and year % 100 != 0)",
+      "explanation": "Follows the Gregorian leap-year rule using logical and modulo operators."
+    },
+    {
+      "id": "op-m2",
+      "difficulty": "Medium",
+      "title": "Check Range Without `and`",
+      "description": "Write `in_chunin_range(score)` using Python's chained comparison to return `True` if `60 <= score <= 100`.",
+      "exampleInput": "in_chunin_range(75)",
+      "exampleOutput": "True",
+      "starterCode": "def in_chunin_range(score):\n    pass\n",
+      "testCases": [
+        { "description": "75 -> True", "testCode": "assert in_chunin_range(75) is True" },
+        { "description": "59 -> False", "testCode": "assert in_chunin_range(59) is False" },
+        { "description": "100 -> True", "testCode": "assert in_chunin_range(100) is True" }
+      ],
+      "hints": ["Return `60 <= score <= 100`."],
+      "solution": "def in_chunin_range(score):\n    return 60 <= score <= 100",
+      "explanation": "Chained comparisons evaluate cleanly and read like math notation."
+    },
+    {
+      "id": "op-c1",
+      "difficulty": "Challenging",
+      "title": "Find Single Unique Element via XOR",
+      "description": "Given a list where every number appears twice except one number that appears once, return that unique number using the bitwise XOR operator `^`.",
+      "exampleInput": "single_number([4, 1, 2, 1, 2])",
+      "exampleOutput": "4",
+      "starterCode": "def single_number(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[4,1,2,1,2] -> 4", "testCode": "assert single_number([4, 1, 2, 1, 2]) == 4" },
+        { "description": "[9,3,9] -> 3", "testCode": "assert single_number([9, 3, 9]) == 3" }
+      ],
+      "hints": ["`x ^ x == 0` and `x ^ 0 == x`. XOR all numbers together!"],
+      "solution": "def single_number(nums):\n    ans = 0\n    for x in nums:\n        ans ^= x\n    return ans",
+      "explanation": "Duplicate pairs cancel each other out to 0 under XOR, leaving the single unique number in O(n) time and O(1) space."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "`/` is float division; `//` is floor division; `%` is remainder; `**` is power.",
+      "Logical operators are `and`, `or`, `not` (short-circuiting).",
+      "Use `==` for value equality and `is` only for `None`/singletons.",
+      "`^` is bitwise XOR, not exponentiation."
+    ],
+    "summaryCode": "17 // 5 == 3\n17 % 5 == 2\n2 ** 4 == 16\n'a' in 'saga'"
+  }
+}

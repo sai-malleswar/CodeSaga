@@ -1,0 +1,188 @@
+{
+  "title": "Big O Notation",
+  "subtitle": "Measuring how fast your Python algorithm scales as input grows from 10 to 10 million items",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 16,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "Big O notation is the speedometer of algorithms. Instead of measuring exact seconds (which change depending on whether you have a fast laptop or an old phone), Big O counts how the **number of steps** grows when your input size `n` gets huge!",
+  "realLifeExample": "Looking up a friend's number in a sorted phonebook of `n` pages:\n- Checking page 1, 2, 3... one by one = **O(n)** (if `n` doubles, time doubles).\n- Opening straight to the middle and halving each time = **O(log n)** (for 1,000,000 pages, only ~20 flips!).\n- Knowing the exact page number already = **O(1)** (instant 1 step, no matter how thick the book is!).",
+  "whyDoWeNeedIt": "In coding interviews and real production systems, an O(n^2) nested loop works fine for `n = 100` (10,000 steps) but freezes for `n = 100,000` (10 billion steps!). Big O lets you predict bottlenecks before writing code.",
+  "technicalExplanation": "Big O describes the **asymptotic upper bound** on growth rate `T(n)` as `n -> infinity`, dropping constant factors and lower-order terms (`3n^2 + 5n + 10` simplifies to `O(n^2)`). We evaluate both **Time Complexity** (operations executed) and **Space Complexity** (auxiliary memory allocated beyond input, including recursion call stack frames).",
+  "howDoesItWork": [
+    "Count basic operations as a function of input size `n`.",
+    "Drop constant multipliers: `O(2n)` -> `O(n)`.",
+    "Drop smaller terms: `O(n^2 + n)` -> `O(n^2)` because `n^2` dominates as `n` grows.",
+    "For sequential loops (`for` then `for`), ADD complexities (`O(n + m)`). For nested loops, MULTIPLY (`O(n * m)`)."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "# O(1) - Constant\nx = arr[0]\n# O(n) - Linear\nfor v in arr: total += v\n# O(n^2) - Quadratic\nfor a in arr:\n    for b in arr: count += 1",
+    "parts": [
+      { "token": "O(1)", "meaning": "Constant time — independent of input size n." },
+      { "token": "O(log n)", "meaning": "Logarithmic — cuts search space in half each step (Binary Search)." },
+      { "token": "O(n)", "meaning": "Linear — visits each element once." },
+      { "token": "O(n log n)", "meaning": "Linearithmic — fast comparison sorting (Timsort, Merge Sort)." },
+      { "token": "O(n^2)", "meaning": "Quadratic — nested loops over all pairs." }
+    ]
+  },
+  "playground": {
+    "starterCode": "def count_steps_linear(n):\n    return n\n\ndef count_steps_quadratic(n):\n    return n * n\n\nfor n in [10, 100, 1000, 10000]:\n    print(f\"n={n:<5} | O(n)={count_steps_linear(n):<6} | O(n^2)={count_steps_quadratic(n)}\")"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "O(1) Constant vs O(n) Linear",
+      "code": "def first_item(nums):\n    return nums[0] if nums else None  # O(1)\n\ndef sum_all(nums):\n    total = 0\n    for x in nums:  # Runs n times -> O(n)\n        total += x\n    return total\n\nprint(first_item([5, 10, 15]), sum_all([5, 10, 15]))",
+      "expectedOutput": "5 30",
+      "lineByLine": [
+        "`nums[0]` jumps directly to memory offset 0 in 1 step regardless of length.",
+        "`for x in nums` scales proportionally with `len(nums)`."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "O(n^2) Pair Checking vs O(n) Hash Set",
+      "code": "# O(n^2) brute force\ndef has_dup_slow(nums):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] == nums[j]:\n                return True\n    return False\n\n# O(n) optimized with set\ndef has_dup_fast(nums):\n    return len(set(nums)) < len(nums)\n\nprint(has_dup_slow([1, 2, 3, 2]), has_dup_fast([1, 2, 3, 2]))",
+      "expectedOutput": "True True",
+      "lineByLine": [
+        "`has_dup_slow` checks n*(n-1)/2 pairs -> O(n^2) time, O(1) space.",
+        "`has_dup_fast` uses a hash set -> O(n) time, O(n) space."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Hidden Python O(n) Operations Inside Loops",
+      "code": "# Watch out! `x in my_list` is O(n), whereas `x in my_set` is O(1)!\nitems_list = list(range(1000))\nitems_set = set(items_list)\n\nprint(999 in items_list)  # Scans up to 1000 elements -> O(n)\nprint(999 in items_set)   # Direct hash lookup -> O(1)",
+      "expectedOutput": "True\nTrue",
+      "lineByLine": [
+        "Putting `x in my_list` inside another loop accidentally turns your code into O(n^2)!"
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "table",
+    "title": "Big O Scaling Cheat Sheet (for n = 100,000)",
+    "headers": ["Big O", "Name", "Approx Ops at n=100k", "Typical Algorithm"],
+    "rows": [
+      ["O(1)", "Constant", "1", "Dict/Set lookup, array index"],
+      ["O(log n)", "Logarithmic", "~17", "Binary search"],
+      ["O(n)", "Linear", "100,000", "Single pass, Two Pointers"],
+      ["O(n log n)", "Linearithmic", "~1,660,000", "sorted(), Merge Sort"],
+      ["O(n^2)", "Quadratic", "10,000,000,000 (Too slow!)", "Nested loops"]
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Ignoring hidden linear costs like `list.pop(0)` or `s += ch`",
+      "whyWrong": "In Python, `arr.pop(0)` shifts every remaining element left (O(n)). Doing it inside a `while arr:` loop silently creates O(n^2) time! Use `collections.deque.popleft()` for O(1).",
+      "wrongCode": "while arr:\n    arr.pop(0)  # O(n^2) total!",
+      "correctCode": "from collections import deque\nq = deque(arr)\nwhile q:\n    q.popleft()  # O(n) total!"
+    },
+    {
+      "title": "Confusing O(n + m) with O(n * m)",
+      "whyWrong": "Two separate loops over arrays of sizes `n` and `m` take `O(n + m)` time, not `O(n * m)`.",
+      "wrongCode": "# Loop A (n) followed by Loop B (m) -> NOT O(n*m)",
+      "correctCode": "# Sequential loops ADD: O(n + m); Nested loops MULTIPLY: O(n * m)"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "Why do we drop constants like `O(2n)` -> `O(n)` in Big O?",
+      "answer": "Big O measures growth trend as input scales toward infinity, independent of CPU speed or constant overhead. Both `2n` and `n` grow linearly when `n` doubles."
+    },
+    {
+      "question": "What is the difference between Time Complexity and Space Complexity?",
+      "answer": "Time complexity measures how operation count grows with `n`; space complexity measures how extra memory (data structures + call stack) grows with `n`."
+    },
+    {
+      "question": "If an algorithm builds a list of size `n` and sorts it, what are its time and space complexities?",
+      "answer": "Time is O(n log n) dominated by sorting; auxiliary space is O(n) for storing the list (plus Timsort's O(n) worst-case temporary buffer)."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "bigo-e1",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Identify Constant Time O(1)",
+      "description": "Which Python operation runs in O(1) average time regardless of collection size?",
+      "options": [
+        "`x in my_list`",
+        "`my_dict.get('key')`",
+        "`sorted(my_list)`",
+        "`my_list.insert(0, x)`"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Hash tables compute key slots directly without scanning."],
+      "explanation": "Dictionary key lookup computes a hash and jumps directly to the bucket in O(1) average time."
+    },
+    {
+      "id": "bigo-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Drop Constants & Lower Terms",
+      "description": "What is the simplified Big O of `5n^2 + 100n + 500`?",
+      "options": ["O(n)", "O(n^2)", "O(5n^2)", "O(n^3)"],
+      "correctOptionIndex": 1,
+      "hints": ["Keep only the fastest-growing term and remove its constant coefficient."],
+      "explanation": "As `n -> infinity`, `n^2` dominates `100n + 500`, and constant `5` is dropped -> `O(n^2)`."
+    },
+    {
+      "id": "bigo-m1",
+      "difficulty": "Medium",
+      "type": "Conceptual MCQ",
+      "title": "Analyze Halving Loop",
+      "description": "What is the time complexity of:\n```python\ni = n\nwhile i > 1:\n    i //= 2\n```",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+      "correctOptionIndex": 1,
+      "hints": ["`i` is halved on every iteration."],
+      "explanation": "Dividing `n` by 2 repeatedly reaches 1 in `log2(n)` steps -> `O(log n)`."
+    },
+    {
+      "id": "bigo-m2",
+      "difficulty": "Medium",
+      "title": "Optimize O(n^2) Duplicate Check to O(n)",
+      "description": "Write `contains_duplicate(nums)` in O(n) time using a `set`.",
+      "exampleInput": "contains_duplicate([1, 2, 3, 1])",
+      "exampleOutput": "True",
+      "starterCode": "def contains_duplicate(nums):\n    pass\n",
+      "testCases": [
+        { "description": "[1,2,3,1] -> True", "testCode": "assert contains_duplicate([1, 2, 3, 1]) is True" },
+        { "description": "[1,2,3,4] -> False", "testCode": "assert contains_duplicate([1, 2, 3, 4]) is False" }
+      ],
+      "hints": ["Compare `len(set(nums)) != len(nums)` or track seen items in a `set`."],
+      "solution": "def contains_duplicate(nums):\n    seen = set()\n    for x in nums:\n        if x in seen:\n            return True\n        seen.add(x)\n    return False",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "explanation": "Set membership `x in seen` takes O(1) average time, making the full scan O(n)."
+    },
+    {
+      "id": "bigo-c1",
+      "difficulty": "Challenging",
+      "title": "Two Sum in O(n) Instead of O(n^2)",
+      "description": "Given `nums` and `target`, return indices `[i, j]` of two distinct elements summing to `target` in O(n) time.",
+      "exampleInput": "two_sum([2, 7, 11, 15], 9)",
+      "exampleOutput": "[0, 1]",
+      "leetcodeUrl": "https://leetcode.com/problems/two-sum/",
+      "starterCode": "def two_sum(nums, target):\n    pass\n",
+      "testCases": [
+        { "description": "[2,7,11,15], 9 -> [0,1]", "testCode": "assert sorted(two_sum([2, 7, 11, 15], 9)) == [0, 1]" },
+        { "description": "[3,2,4], 6 -> [1,2]", "testCode": "assert sorted(two_sum([3, 2, 4], 6)) == [1, 2]" }
+      ],
+      "hints": ["Store `{value: index}` in a dictionary as you loop; look up `target - num` in O(1)."],
+      "solution": "def two_sum(nums, target):\n    seen = {}\n    for i, num in enumerate(nums):\n        need = target - num\n        if need in seen:\n            return [seen[need], i]\n        seen[num] = i\n    return []",
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "explanation": "Replaces the O(n^2) inner scan with an O(1) hash map lookup."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Big O measures growth rate as `n -> infinity` (drop constants & lower terms).",
+      "Speed ranking: `O(1) < O(log n) < O(n) < O(n log n) < O(n^2) < O(2^n)`.",
+      "For `n <= 10^5`, aim for `O(n)` or `O(n log n)` — `O(n^2)` will time out."
+    ],
+    "summaryCode": "# Prefer O(1) set/dict lookup over O(n) list scan inside loops"
+  }
+}

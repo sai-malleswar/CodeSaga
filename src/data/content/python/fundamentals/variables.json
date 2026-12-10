@@ -1,0 +1,187 @@
+{
+  "title": "Python Variables",
+  "subtitle": "Labeled containers in memory that let you store, reuse, and update information",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 12,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "Imagine you have a box with a label called `age`. You put the number `22` inside that box. Whenever you need your age, you can simply use the label `age` instead of remembering the number.\n\nA Python variable is a name that refers to a value stored in your computer's memory.",
+  "realLifeExample": "In Naruto, every ninja has a headband or profile tag: `ninja_name = \"Naruto\"`, `chakra = 100`, `rank = \"Genin\"`. When Naruto trains and his chakra rises to `150`, we don't change the label `chakra` — we just update the value attached to that label!",
+  "whyDoWeNeedIt": "Without variables, you would have to re-type raw numbers and text everywhere, and programs could never remember user input, game scores, or API responses.",
+  "technicalExplanation": "In Python, a variable is not a typed memory slot like in C; rather, it is a name (reference) bound to an object in heap memory. Python is dynamically typed: type information belongs to the object itself, not the variable name, so a name can be rebound to an object of any type during execution.",
+  "howDoesItWork": [
+    "Python evaluates the expression on the right-hand side of `=` (creating or locating an object in memory).",
+    "Python creates the variable name on the left-hand side (if it doesn't exist yet) in the current namespace.",
+    "Python binds that name to point to the object's memory address (you can inspect this with `id(var)`).",
+    "Reassigning the variable simply moves the name tag to a new object."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "age = 22\nname = \"Sasuke\"\na, b = 10, 20  # Multiple assignment",
+    "parts": [
+      { "token": "age", "meaning": "Variable name (snake_case recommended; cannot start with a digit)." },
+      { "token": "=", "meaning": "Assignment operator — binds the name on the left to the value on the right." },
+      { "token": "22", "meaning": "The integer object stored in memory." },
+      { "token": "a, b = 10, 20", "meaning": "Tuple unpacking assigns multiple variables in one line." }
+    ]
+  },
+  "playground": {
+    "starterCode": "age = 22\nprint(age)\n\n# Reassigning and swapping\nx, y = 5, 12\nx, y = y, x\nprint(\"x:\", x, \"y:\", y)"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Creating and Printing Variables",
+      "code": "age = 22\nprint(age)",
+      "expectedOutput": "22",
+      "lineByLine": [
+        "Line 1: Creates an integer object `22` and attaches the label `age` to it.",
+        "Line 2: Looks up the value referenced by `age` and prints `22`."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Updating & Swapping Variables",
+      "code": "coins = 50\ncoins = coins + 25\nprint(\"Updated coins:\", coins)\n\n# Swap two variables cleanly in Python\nleft = \"Kunai\"\nright = \"Shuriken\"\nleft, right = right, left\nprint(left, right)",
+      "expectedOutput": "Updated coins: 75\nShuriken Kunai",
+      "lineByLine": [
+        "Line 2: Reads current `coins` (50), adds 25 -> 75, and rebinds `coins` to 75.",
+        "Line 8: Evaluates `(right, left)` first, then unpacks both values back into `left` and `right` without a temp variable."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Calculating an E-Commerce Order Total",
+      "code": "item_price = 499\nquantity = 3\ntax_rate = 0.18\n\nsubtotal = item_price * quantity\ntax = subtotal * tax_rate\nfinal_total = subtotal + tax\n\nprint(\"Subtotal:\", subtotal)\nprint(\"Final Total:\", final_total)",
+      "expectedOutput": "Subtotal: 1497\nFinal Total: 1766.46",
+      "lineByLine": [
+        "Lines 1-3: Descriptive snake_case names make business formulas self-documenting.",
+        "Lines 5-7: Intermediate variables break complex calculations into clear, debuggable steps."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "boxes",
+    "title": "Name-to-Object Binding in Python Memory",
+    "items": [
+      { "label": "Variable: age", "value": "22", "note": "int object" },
+      { "label": "Variable: hero", "value": "\"Naruto\"", "note": "str object" },
+      { "label": "Variable: active", "value": "True", "note": "bool object" }
+    ],
+    "caption": "Variables act as labels pointing to objects in memory, not fixed boxes locked to one type."
+  },
+  "commonMistakes": [
+    {
+      "title": "Starting a variable name with a number or using hyphens",
+      "whyWrong": "Variable names can only contain letters, digits, and underscores `_`, and cannot begin with a digit. Hyphens `-` are read as subtraction.",
+      "wrongCode": "1st_place = \"Lee\"\nuser-age = 20",
+      "correctCode": "first_place = \"Lee\"\nuser_age = 20"
+    },
+    {
+      "title": "Using a variable before assigning it (NameError)",
+      "whyWrong": "Python executes top-to-bottom. Reading a name before binding a value to it raises a NameError.",
+      "wrongCode": "print(chakra)\nchakra = 100",
+      "correctCode": "chakra = 100\nprint(chakra)"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What does 'Python is dynamically typed' mean?",
+      "answer": "You do not declare variable types ahead of time. Type checking happens at runtime, and the same variable name can later point to an object of a different type (e.g., `x = 10` then `x = 'ten'`)."
+    },
+    {
+      "question": "How does Python swap two variables `a, b = b, a` without a temporary variable?",
+      "answer": "Python evaluates the right side into a tuple `(b, a)` first, then unpacks its elements into `a` and `b` in order."
+    },
+    {
+      "question": "What is the difference between `=` and `==`?",
+      "answer": "`=` is the assignment operator (binds a name to a value), while `==` is the equality comparison operator (returns `True` or `False`)."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "var-e1",
+      "difficulty": "Easy",
+      "title": "Store and Print Your Name",
+      "description": "Create a variable `academy` with value `\"CodeSaga\"` and print it.",
+      "exampleInput": "(none)",
+      "exampleOutput": "CodeSaga",
+      "starterCode": "# Create variable academy and print it\n",
+      "testCases": [
+        { "description": "Prints CodeSaga and defines academy", "testCode": "assert academy == 'CodeSaga'" }
+      ],
+      "hints": ["Use `academy = \"CodeSaga\"` followed by `print(academy)`."],
+      "solution": "academy = \"CodeSaga\"\nprint(academy)",
+      "explanation": "Binds the string `'CodeSaga'` to `academy` and prints it."
+    },
+    {
+      "id": "var-e2",
+      "difficulty": "Easy",
+      "title": "Update Score Variable",
+      "description": "Given `score = 10`, add `15` to `score` and print the final value of `score`.",
+      "exampleInput": "(none)",
+      "exampleOutput": "25",
+      "starterCode": "score = 10\n# Add 15 to score\nprint(score)",
+      "testCases": [
+        { "description": "score becomes 25", "testCode": "assert score == 25" }
+      ],
+      "hints": ["Use `score = score + 15` or `score += 15`."],
+      "solution": "score = 10\nscore += 15\nprint(score)",
+      "explanation": "`score += 15` increments `score` by 15, yielding 25."
+    },
+    {
+      "id": "var-m1",
+      "difficulty": "Medium",
+      "title": "Swap Two Variables",
+      "description": "Given `a = 7` and `b = 99`, swap their values so `a` becomes `99` and `b` becomes `7`, then print `a, b`.",
+      "exampleInput": "(none)",
+      "exampleOutput": "99 7",
+      "starterCode": "a = 7\nb = 99\n# Swap a and b here\nprint(a, b)",
+      "testCases": [
+        { "description": "a is 99 and b is 7", "testCode": "assert a == 99 and b == 7" }
+      ],
+      "hints": ["Use tuple unpacking: `a, b = b, a`."],
+      "solution": "a = 7\nb = 99\na, b = b, a\nprint(a, b)",
+      "explanation": "Tuple unpacking swaps values cleanly in one statement."
+    },
+    {
+      "id": "var-m2",
+      "difficulty": "Medium",
+      "title": "Rectangle Area & Perimeter",
+      "description": "Given `length = 12` and `width = 5`, compute `area` and `perimeter`, then print `area` and `perimeter` separated by a space.",
+      "exampleInput": "(none)",
+      "exampleOutput": "60 34",
+      "starterCode": "length = 12\nwidth = 5\n# Compute area and perimeter\n",
+      "testCases": [
+        { "description": "area=60 and perimeter=34", "testCode": "assert area == 60 and perimeter == 34" }
+      ],
+      "hints": ["area = length * width, perimeter = 2 * (length + width)."],
+      "solution": "length = 12\nwidth = 5\narea = length * width\nperimeter = 2 * (length + width)\nprint(area, perimeter)",
+      "explanation": "Stores both derived values in descriptive variables before printing."
+    },
+    {
+      "id": "var-c1",
+      "difficulty": "Challenging",
+      "title": "Rotate Three Variables",
+      "description": "Given `x = 1`, `y = 2`, `z = 3`, rotate them left in a single line so `x` becomes `2`, `y` becomes `3`, and `z` becomes `1`.",
+      "exampleInput": "(none)",
+      "exampleOutput": "2 3 1",
+      "starterCode": "x, y, z = 1, 2, 3\n# Rotate left in one statement\nprint(x, y, z)",
+      "testCases": [
+        { "description": "x=2, y=3, z=1", "testCode": "assert (x, y, z) == (2, 3, 1)" }
+      ],
+      "hints": ["Use `x, y, z = y, z, x`."],
+      "solution": "x, y, z = 1, 2, 3\nx, y, z = y, z, x\nprint(x, y, z)",
+      "explanation": "Python evaluates `(y, z, x)` completely before rebinding `x`, `y`, and `z`, preventing overwrites."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "A variable is a label bound to an object in memory (`name = value`).",
+      "Use `snake_case` names starting with a letter or `_`.",
+      "Swap variables in one line using `a, b = b, a`.",
+      "Avoid Python reserved keywords like `if`, `class`, `for`, `True` as variable names."
+    ],
+    "summaryCode": "name = \"Naruto\"\nlevel = 10\na, b = 1, 2\na, b = b, a"
+  }
+}

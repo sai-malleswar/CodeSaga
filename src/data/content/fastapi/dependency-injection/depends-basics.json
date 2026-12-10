@@ -1,0 +1,182 @@
+{
+  "title": "Dependency Injection with Depends()",
+  "subtitle": "Sharing database sessions, authentication checks, and pagination cleanly across routes",
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 16,
+  "language": "python",
+  "playgroundMode": "colab-guide",
+  "whatIsIt": "Imagine 20 different API routes all need the exact same helper work before running — like checking who the logged-in user is, grabbing a database connection, or reading `?skip=0&limit=10` pagination settings.\n\nInstead of copy-pasting that code into all 20 routes, FastAPI's **`Depends()`** lets you write the helper function ONCE and declare 'my route *depends* on this helper!' FastAPI runs it for you automatically and hands you the result!",
+  "realLifeExample": "Before a Slayer enters any dungeon gate (`route`), a gatekeeper helper (`dependency`) automatically checks their Guild Badge and hands them a fresh lantern (`db session`). Every dungeon gate simply declares `lantern = Depends(get_lantern)` without rebuilding the gatekeeper inside each room!",
+  "whyDoWeNeedIt": "`Depends()` eliminates duplicated auth/DB/config boilerplate, supports clean `yield` resource cleanup (closing DB connections even if errors happen), and makes unit testing effortless via `app.dependency_overrides`!",
+  "technicalExplanation": "FastAPI's Dependency Injection system inspects `Depends(callable)` annotations recursively, constructing a per-request dependency graph (DAG). If multiple dependencies in the same request depend on a shared sub-dependency (e.g., `get_db`), FastAPI caches its result within that request (`use_cache=True` by default). Generator dependencies using `yield` run setup before the route and execute `finally` teardown after the response is built.",
+  "howDoesItWork": [
+    "Write a plain Python function (or `async def` / generator with `yield`) returning a value or resource.",
+    "Declare a route parameter as `commons: Annotated[dict, Depends(common_params)]`.",
+    "When a request arrives, FastAPI resolves the dependency's own parameters (query params, headers, or nested `Depends`), executes it, and injects the return value.",
+    "During tests, swap real databases with fake/in-memory ones using `app.dependency_overrides[get_db] = fake_db`."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "from typing import Annotated\nfrom fastapi import Depends, FastAPI\n\ndef pagination(skip: int = 0, limit: int = 20):\n    return {\"skip\": skip, \"limit\": min(limit, 100)}\n\n@app.get(\"/items\")\ndef list_items(page: Annotated[dict, Depends(pagination)]):\n    return page",
+    "parts": [
+      { "token": "Depends(pagination)", "meaning": "Tells FastAPI to call `pagination(...)` before running `list_items`." },
+      { "token": "Annotated[..., Depends(...)]", "meaning": "Clean reusable type alias: `PageDep = Annotated[dict, Depends(pagination)]`." },
+      { "token": "yield", "meaning": "Enables setup + guaranteed teardown after the route finishes." }
+    ]
+  },
+  "playground": {
+    "starterCode": "from typing import Annotated\nfrom fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\n\ndef pagination_params(skip: int = 0, limit: int = 10):\n    return {\"skip\": skip, \"limit\": min(limit, 50)}\n\nPageDep = Annotated[dict, Depends(pagination_params)]\n\ndef verify_api_key(x_api_key: Annotated[str | None, Header()] = None):\n    if x_api_key != \"thunder-secret\":\n        raise HTTPException(status_code=401, detail=\"Invalid API Key\")\n    return x_api_key\n\n@app.get(\"/missions\", dependencies=[Depends(verify_api_key)])\ndef read_missions(page: PageDep):\n    return {\"showing\": page, \"items\": [\"Patrol\", \"Rescue\"]}"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Shared Pagination Dependency",
+      "code": "from typing import Annotated\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\ndef page_args(page: int = 1, size: int = 10):\n    return {\"offset\": (page - 1) * size, \"limit\": size}\n\n@app.get(\"/users\")\ndef users(p: Annotated[dict, Depends(page_args)]):\n    return p",
+      "expectedOutput": "GET /users?page=2&size=10 -> {\"offset\": 10, \"limit\": 10}",
+      "lineByLine": [
+        "FastAPI automatically exposes `page` and `size` as query params in Swagger UI!"
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Database Session Cleanup with `yield`",
+      "code": "def get_db():\n    db = create_session()\n    try:\n        yield db\n    finally:\n        db.close()",
+      "expectedOutput": "Always closes `db` after the request finishes, even if the route raised an exception.",
+      "lineByLine": [
+        "Code before `yield` runs before the endpoint; code in `finally` runs after the response."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Overriding Dependencies in Automated Tests",
+      "code": "from fastapi.testclient import TestClient\n\ndef override_db():\n    yield InMemoryTestDB()\n\napp.dependency_overrides[get_db] = override_db\nclient = TestClient(app)",
+      "expectedOutput": "Routes transparently use `InMemoryTestDB` during tests with zero code edits.",
+      "lineByLine": [
+        "`app.dependency_overrides` is one of FastAPI's greatest testing superpowers."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "flow",
+    "title": "Per-Request Dependency Resolution & Teardown",
+    "steps": [
+      { "label": "1. Request Arrives", "detail": "GET /missions" },
+      { "label": "2. Run Dependencies", "detail": "verify_api_key() & get_db() up to yield" },
+      { "label": "3. Run Route Handler", "detail": "Executes business logic with injected values" },
+      { "label": "4. Teardown (finally)", "detail": "Closes DB session cleanly" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Calling the dependency function inside `Depends(fn())` instead of passing the function `Depends(fn)`",
+      "whyWrong": "`Depends()` expects a callable reference (`fn`), NOT the result of calling `fn()` at import time!",
+      "wrongCode": "db: Session = Depends(get_db())  # TypeError / runs at startup!",
+      "correctCode": "db: Annotated[Session, Depends(get_db)]"
+    },
+    {
+      "title": "Forgetting `try / finally` around `yield` in resource dependencies",
+      "whyWrong": "If your route raises an exception and there's no `try ... finally: db.close()`, code after `yield` might be skipped if unhandled, leaking connections.",
+      "wrongCode": "def get_db():\n    db = SessionLocal()\n    yield db\n    db.close()",
+      "correctCode": "def get_db():\n    db = SessionLocal()\n    try:\n        yield db\n    finally:\n        db.close()"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "How does FastAPI cache dependencies within a single request?",
+      "answer": "By default (`use_cache=True`), if two sub-dependencies in the same request depend on `get_current_user`, FastAPI calls `get_current_user` only ONCE per request and reuses its result."
+    },
+    {
+      "question": "When do you put `dependencies=[Depends(...)]` in the route decorator instead of function parameters?",
+      "answer": "When you only need side effects or validation (like checking an admin role or API key) and the route function does not need the dependency's return value."
+    },
+    {
+      "question": "How do you mock a database or auth dependency during pytest testing?",
+      "answer": "Assign `app.dependency_overrides[original_dep] = mock_dep` before running `TestClient(app)`, then clear `app.dependency_overrides.clear()` after."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "dep-e1",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Passing a Callable to Depends",
+      "description": "Which syntax correctly injects `get_settings` into a FastAPI route?",
+      "options": [
+        "settings = Depends(get_settings())",
+        "settings: Annotated[Settings, Depends(get_settings)]",
+        "settings: Depends[get_settings]",
+        "@Depends(get_settings)"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Pass the function reference without `()`."],
+      "explanation": "`Depends(get_settings)` passes the callable so FastAPI invokes it per request."
+    },
+    {
+      "id": "dep-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Decorator `dependencies=[...]` Use Case",
+      "description": "When is `@app.get('/admin', dependencies=[Depends(require_admin)])` preferred over a function parameter?",
+      "options": [
+        "When the route only enforces the guard check and doesn't need the return value",
+        "When you want to disable OpenAPI docs",
+        "Only for DELETE endpoints",
+        "When you want the dependency to run once per year"
+      ],
+      "correctOptionIndex": 0,
+      "hints": ["Decorator dependencies run before the route without cluttering unused parameters."],
+      "explanation": "It keeps the handler signature clean when the dependency's return value isn't needed."
+    },
+    {
+      "id": "dep-m1",
+      "difficulty": "Medium",
+      "type": "Conceptual MCQ",
+      "title": "Sub-Dependency Caching Within One Request",
+      "description": "Route `/dashboard` uses `Depends(get_user)` and `Depends(get_notifications)` (which ALSO uses `Depends(get_user)`). How many times does `get_user` run on a single GET `/dashboard` request by default?",
+      "options": ["0 times", "1 time", "2 times", "Every time a DB query runs"],
+      "correctOptionIndex": 1,
+      "hints": ["FastAPI sets `use_cache=True` per request by default."],
+      "explanation": "FastAPI caches dependency results per request so `get_user` runs only once."
+    },
+    {
+      "id": "dep-m2",
+      "difficulty": "Medium",
+      "type": "Scenario Analysis",
+      "title": "Safe Resource Cleanup with Yield",
+      "description": "In a `yield` dependency, why should `db.close()` always sit inside a `finally:` block?",
+      "options": [
+        "Because `finally:` guarantees `db.close()` runs even if the endpoint raises an HTTPException or error",
+        "Because `yield` cannot be used without `finally:` in Python syntax",
+        "Because it doubles database speed",
+        "To prevent Swagger UI from calling `get_db`"
+      ],
+      "correctOptionIndex": 0,
+      "hints": ["Think about connection leaks when exceptions occur."],
+      "explanation": "`finally:` ensures cleanup always executes regardless of exceptions."
+    },
+    {
+      "id": "dep-c1",
+      "difficulty": "Challenging",
+      "type": "Scenario Analysis",
+      "title": "Testing Protected Endpoints Without a Real Auth Server",
+      "description": "Your `/orders` route depends on `get_current_user`, which validates live JWTs from an external OAuth provider. What is the cleanest way to test `/orders` offline in Pytest?",
+      "options": [
+        "Comment out `Depends(get_current_user)` before running tests",
+        "Use `app.dependency_overrides[get_current_user] = lambda: fake_user` in your test fixture",
+        "Hardcode `if testing:` inside production routes",
+        "Disable HTTPS on Uvicorn"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["FastAPI ships a built-in dictionary on `app` specifically for swapping dependencies in tests."],
+      "explanation": "`app.dependency_overrides` replaces dependencies cleanly during tests without polluting production code."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "`Depends(fn)` runs reusable setup/validation logic per request.",
+      "Use `Annotated[T, Depends(fn)]` to define clean reusable type aliases.",
+      "Use `try / yield / finally` for DB session cleanup and `app.dependency_overrides` for testing."
+    ],
+    "summaryCode": "DbDep = Annotated[Session, Depends(get_db)]\n@app.get(\"/items\")\ndef items(db: DbDep): ..."
+  }
+}

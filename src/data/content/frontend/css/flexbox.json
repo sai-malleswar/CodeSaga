@@ -1,0 +1,180 @@
+{
+  "title": "CSS Flexbox",
+  "subtitle": "Aligning, spacing, and wrapping rows or columns effortlessly in modern responsive layouts",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 16,
+  "language": "css",
+  "playgroundMode": "web",
+  "whatIsIt": "Flexbox (Flexible Box Layout) is a super-power CSS layout mode that arranges items inside a container neatly in a **row** or a **column** — and lets you center anything both horizontally and vertically in two lines of code!",
+  "realLifeExample": "Think of arranging pirate crew portraits on a shelf:\n- `display: flex` turns the shelf into a smart magnetic rail.\n- `justify-content: space-between` spreads the portraits evenly from edge to edge.\n- `align-items: center` lines up tall and short portraits nicely along the middle.",
+  "whyDoWeNeedIt": "Before Flexbox, centering items vertically or building equal-height navigation bars required fragile `float` hacks and manual pixel math. Flexbox makes 1D alignment responsive and clean.",
+  "technicalExplanation": "Setting `display: flex` on a parent creates a **flex formatting context** with a **main axis** (controlled by `flex-direction`, defaulting to `row`) and a perpendicular **cross axis**. `justify-content` distributes space along the main axis, `align-items` aligns along the cross axis, `gap` adds uniform spacing between flex items without outer margin hacks, and `flex-wrap: wrap` enables multi-line wrapping.",
+  "howDoesItWork": [
+    "Apply `display: flex;` to the parent container (not the children!).",
+    "Choose direction with `flex-direction: row` (default) or `column`.",
+    "Align along the main axis with `justify-content` (`flex-start`, `center`, `space-between`, `space-evenly`).",
+    "Align along the cross axis with `align-items` (`stretch`, `center`, `flex-start`, `flex-end`).",
+    "Add `gap: 12px;` and `flex-wrap: wrap;` so cards never overflow small screens."
+  ],
+  "syntax": {
+    "language": "css",
+    "code": ".container {\n  display: flex;\n  flex-direction: row;\n  justify-content: space-between;\n  align-items: center;\n  gap: 16px;\n  flex-wrap: wrap;\n}",
+    "parts": [
+      { "token": "display: flex", "meaning": "Turns parent into a flex container; direct children become flex items." },
+      { "token": "justify-content", "meaning": "Aligns items along the MAIN axis (horizontal in row mode)." },
+      { "token": "align-items", "meaning": "Aligns items along the CROSS axis (vertical in row mode)." },
+      { "token": "gap", "meaning": "Clean spacing between items without awkward edge margins." }
+    ]
+  },
+  "playground": {
+    "starterHtml": "<div class=\"navbar\">\n  <div class=\"logo\">GrandLine</div>\n  <div class=\"links\">\n    <a href=\"#\">Map</a>\n    <a href=\"#\">Crew</a>\n    <a href=\"#\">Bounties</a>\n  </div>\n</div>",
+    "starterCss": ".navbar {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 12px 18px;\n  background: #0f172a;\n  color: #f8fafc;\n  border-radius: 12px;\n}\n.logo { font-weight: 800; color: #38bdf8; }\n.links { display: flex; gap: 14px; }\n.links a { color: #eab308; text-decoration: none; font-size: 14px; }"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Perfect Centering in 3 Lines",
+      "code": ".center-box {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  height: 160px;\n  background: #e0f2fe;\n}",
+      "expectedOutput": "Child element sits dead-center both horizontally and vertically.",
+      "lineByLine": [
+        "`justify-content: center` centers horizontally (main axis).",
+        "`align-items: center` centers vertically (cross axis)."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Responsive Wrapping Card Row",
+      "code": ".cards {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 16px;\n}\n.card {\n  flex: 1 1 180px;\n  padding: 16px;\n  background: #f1f5f9;\n  border-radius: 10px;\n}",
+      "expectedOutput": "Cards grow equally to fill rows and wrap neatly onto new lines on narrow screens.",
+      "lineByLine": [
+        "`flex: 1 1 180px` means grow=1, shrink=1, ideal base width=180px."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Sticky-Footer App Layout (Column Flex)",
+      "code": ".app-shell {\n  display: flex;\n  flex-direction: column;\n  min-height: 100vh;\n}\n.main-content {\n  flex: 1;\n}",
+      "expectedOutput": "Header stays at top, main content expands to fill spare height, footer stays anchored at bottom.",
+      "lineByLine": [
+        "`flex-direction: column` flips the main axis vertically.",
+        "`flex: 1` on `.main-content` makes it absorb all remaining vertical space."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "table",
+    "title": "Main Axis vs Cross Axis Quick Map",
+    "headers": ["flex-direction", "Main Axis (justify-content)", "Cross Axis (align-items)"],
+    "rows": [
+      ["row (default)", "Horizontal (left -> right)", "Vertical (top -> bottom)"],
+      ["column", "Vertical (top -> bottom)", "Horizontal (left -> right)"]
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Putting `justify-content` on child items instead of the flex parent",
+      "whyWrong": "`display: flex`, `justify-content`, `align-items`, and `gap` belong on the PARENT container, not the child boxes.",
+      "wrongCode": ".child { display: flex; justify-content: space-between; }",
+      "correctCode": ".parent { display: flex; justify-content: space-between; }"
+    },
+    {
+      "title": "Forgetting `flex-wrap: wrap` on multi-card grids",
+      "whyWrong": "By default `flex-wrap` is `nowrap`, causing cards to squish or overflow sideways on mobile screens.",
+      "wrongCode": ".row { display: flex; }",
+      "correctCode": ".row { display: flex; flex-wrap: wrap; gap: 12px; }"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What does `flex: 1` expand to?",
+      "answer": "`flex: 1` is shorthand for `flex-grow: 1; flex-shrink: 1; flex-basis: 0%`, meaning the item grows and shrinks equally from a 0 basis."
+    },
+    {
+      "question": "When should you use Flexbox vs CSS Grid?",
+      "answer": "Use Flexbox for 1-dimensional layouts (a single row or column, like navbars and button groups). Use CSS Grid for 2-dimensional layouts controlling rows and columns simultaneously."
+    },
+    {
+      "question": "What happens to `justify-content` and `align-items` when `flex-direction` changes to `column`?",
+      "answer": "The axes rotate 90 degrees: `justify-content` now controls vertical alignment, and `align-items` controls horizontal alignment."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "flex-e1",
+      "difficulty": "Easy",
+      "title": "Center a Badge Inside a Box",
+      "description": "Edit the CSS so the `.badge` sits in the exact center of `.arena`.",
+      "exampleInput": "(HTML + CSS)",
+      "exampleOutput": "Centered badge",
+      "starterHtml": "<div class=\"arena\"><span class=\"badge\">S-Rank</span></div>",
+      "starterCss": ".arena { height: 150px; border: 2px dashed #38bdf8; /* Add flex centering */ }\n.badge { background: #0284c7; color: white; padding: 8px 16px; border-radius: 99px; }",
+      "hints": ["Add `display: flex; justify-content: center; align-items: center;` to `.arena`."],
+      "solution": ".arena { height: 150px; border: 2px dashed #38bdf8; display: flex; justify-content: center; align-items: center; }",
+      "explanation": "Flexbox centers along both axes with 3 declarations."
+    },
+    {
+      "id": "flex-e2",
+      "difficulty": "Easy",
+      "title": "Horizontal Button Toolbar with Gap",
+      "description": "Make the 3 buttons sit side-by-side with a `12px` gap between them.",
+      "exampleInput": "(HTML + CSS)",
+      "exampleOutput": "Row of 3 spaced buttons",
+      "starterHtml": "<div class=\"toolbar\"><button>Save</button><button>Run</button><button>Reset</button></div>",
+      "starterCss": ".toolbar { /* Make horizontal with 12px gap */ }",
+      "hints": ["Use `display: flex; gap: 12px;` on `.toolbar`."],
+      "solution": ".toolbar { display: flex; gap: 12px; }",
+      "explanation": "`display: flex` aligns children into a row, and `gap` spaces them evenly."
+    },
+    {
+      "id": "flex-m1",
+      "difficulty": "Medium",
+      "title": "Split Header (Logo Left, Button Right)",
+      "description": "Style `.header` so the brand title is pinned to the left and the Login button is pinned to the right, vertically centered.",
+      "exampleInput": "(HTML + CSS)",
+      "exampleOutput": "Navbar split left/right",
+      "starterHtml": "<header class=\"header\"><strong>CodeSaga</strong><button>Start</button></header>",
+      "starterCss": ".header { background: #1e293b; color: white; padding: 12px 16px; /* Add flex */ }",
+      "hints": ["Use `display: flex; justify-content: space-between; align-items: center;`."],
+      "solution": ".header { background: #1e293b; color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }",
+      "explanation": "`space-between` pushes the first and last items to opposite ends."
+    },
+    {
+      "id": "flex-m2",
+      "difficulty": "Medium",
+      "title": "Three Equal-Width Responsive Cards",
+      "description": "Make `.card` items share row width equally and wrap cleanly when narrower than `140px`.",
+      "exampleInput": "(HTML + CSS)",
+      "exampleOutput": "Equal-width wrapping cards",
+      "starterHtml": "<div class=\"grid\"><div class=\"card\">A</div><div class=\"card\">B</div><div class=\"card\">C</div></div>",
+      "starterCss": ".grid { display: flex; gap: 10px; }\n.card { background: #e2e8f0; padding: 20px; text-align: center; }",
+      "hints": ["Add `flex-wrap: wrap;` to `.grid` and `flex: 1 1 140px;` to `.card`."],
+      "solution": ".grid { display: flex; flex-wrap: wrap; gap: 10px; }\n.card { flex: 1 1 140px; background: #e2e8f0; padding: 20px; text-align: center; }",
+      "explanation": "`flex: 1 1 140px` grows items equally and wraps when space drops below 140px."
+    },
+    {
+      "id": "flex-c1",
+      "difficulty": "Challenging",
+      "type": "Conceptual MCQ",
+      "title": "Column Axis Flip",
+      "description": "If a container has `display: flex; flex-direction: column;`, which property centers its children HORIZONTALLY?",
+      "options": [
+        "justify-content: center",
+        "align-items: center",
+        "flex-wrap: center",
+        "text-align: justify"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["In `column` direction, the cross axis becomes horizontal."],
+      "explanation": "When `flex-direction: column`, `justify-content` controls vertical alignment and `align-items` controls horizontal alignment."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "`display: flex` activates Flexbox on the parent container.",
+      "`justify-content` = main axis; `align-items` = cross axis.",
+      "Use `gap` for spacing and `flex-wrap: wrap` for responsiveness.",
+      "`flex: 1` lets items share remaining space equally."
+    ],
+    "summaryCode": ".flex-center {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}"
+  }
+}

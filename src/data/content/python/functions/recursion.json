@@ -1,0 +1,188 @@
+{
+  "title": "Recursion in Python",
+  "subtitle": "Solving big problems by having a function call itself on a smaller piece until hitting a base case",
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 16,
+  "language": "python",
+  "playgroundMode": "pyodide",
+  "whatIsIt": "Recursion happens when a function calls ITSELF to solve a smaller version of the exact same problem.\n\nTo avoid looping forever, every recursive function needs two parts: a **base case** (when to stop immediately) and a **recursive case** (how to shrink the problem one step closer to the base case).",
+  "realLifeExample": "Imagine opening a set of Russian nesting dolls to find the tiny golden doll inside:\n- If the doll doesn't open (Base Case): You found the tiny doll — stop!\n- Otherwise (Recursive Case): Open the doll and repeat the exact same check on the smaller doll inside.",
+  "whyDoWeNeedIt": "Trees, nested JSON folders, file directories, maze backtracking, merge sort, and divide-and-conquer algorithms are naturally self-similar — recursion lets you express them in 5 clean lines instead of tangled manual stacks.",
+  "technicalExplanation": "Each recursive invocation pushes a new stack frame onto the CPython call stack holding its own local parameters and return address. Execution pauses in the caller frame until the callee returns, then unwinds back up. CPython enforces a default recursion limit (`sys.getrecursionlimit()`, typically 1000) to prevent C stack overflow, raising `RecursionError` if exceeded.",
+  "howDoesItWork": [
+    "Check the base case first: if input is at the simplest possible state, return directly.",
+    "Otherwise, break the problem down and call the function with a smaller input.",
+    "Python pauses the current frame on the call stack and runs the inner call.",
+    "Once the base case returns, every waiting frame finishes in reverse order (unwinding)."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "def solve(n):\n    if n <= 1:          # 1. Base case\n        return 1\n    return n * solve(n - 1)  # 2. Recursive case",
+    "parts": [
+      { "token": "if n <= 1:", "meaning": "Base case — stops recursion so it doesn't run forever." },
+      { "token": "solve(n - 1)", "meaning": "Recursive step — moves strictly toward the base case." }
+    ]
+  },
+  "playground": {
+    "starterCode": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(\"5! =\", factorial(5))"
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Countdown with Base Case",
+      "code": "def countdown(n):\n    if n == 0:\n        print(\"Blast off!\")\n        return\n    print(n)\n    countdown(n - 1)\n\ncountdown(3)",
+      "expectedOutput": "3\n2\n1\nBlast off!",
+      "lineByLine": [
+        "Lines 2-4: When `n == 0`, prints Blast off and returns without calling itself again.",
+        "Line 6: Shrinks `n` by 1 each step."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Recursive Sum of Nested Lists",
+      "code": "def deep_sum(items):\n    total = 0\n    for x in items:\n        if isinstance(x, list):\n            total += deep_sum(x)\n        else:\n            total += x\n    return total\n\nprint(deep_sum([1, [2, [3, 4]], 5]))",
+      "expectedOutput": "15",
+      "lineByLine": [
+        "Lines 4-5: Whenever an element is itself a list, `deep_sum` recurses into it.",
+        "Lines 6-7: Plain numbers are added directly to `total`."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "Fast Memoized Fibonacci with @lru_cache",
+      "code": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(\"fib(35) =\", fib(35))",
+      "expectedOutput": "fib(35) = 9227465",
+      "lineByLine": [
+        "Line 3: `@lru_cache` remembers previously solved subproblems in O(1), turning O(2^n) into O(n)!"
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "layers",
+    "title": "Call Stack Unwinding for factorial(3)",
+    "layers": [
+      { "name": "factorial(3)", "detail": "Waits for 3 * factorial(2) -> returns 6" },
+      { "name": "factorial(2)", "detail": "Waits for 2 * factorial(1) -> returns 2" },
+      { "name": "factorial(1)", "detail": "Base Case! Returns 1 immediately" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Missing or unreachable base case (RecursionError)",
+      "whyWrong": "Without a stopping condition (or if the argument never shrinks toward it), Python hits max recursion depth (1000) and crashes.",
+      "wrongCode": "def bad(n):\n    return n + bad(n - 1)  # Never stops!",
+      "correctCode": "def good(n):\n    if n <= 0:\n        return 0\n    return n + good(n - 1)"
+    },
+    {
+      "title": "Forgetting to `return` the recursive call",
+      "whyWrong": "Calling `fn(n-1)` without `return` throws away the answer and returns `None`.",
+      "wrongCode": "def fact(n):\n    if n <= 1: return 1\n    n * fact(n - 1)  # Missing return!",
+      "correctCode": "def fact(n):\n    if n <= 1: return 1\n    return n * fact(n - 1)"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What are the two mandatory components of every recursive function?",
+      "answer": "A base case that terminates recursion, and a recursive case that reduces the problem toward the base case."
+    },
+    {
+      "question": "What is the space complexity of recursion?",
+      "answer": "Even if no extra arrays are created, the call stack consumes O(d) memory where `d` is the maximum recursion depth."
+    },
+    {
+      "question": "Does Python optimize tail recursion (TCO)?",
+      "answer": "No. CPython deliberately does not perform Tail Call Optimization so stack traces remain complete and debuggable."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "rec-e1",
+      "difficulty": "Easy",
+      "title": "Recursive Sum 1 to N",
+      "description": "Write `rec_sum(n)` using recursion to return `1 + 2 + ... + n` (for `n >= 0`).",
+      "exampleInput": "rec_sum(5)",
+      "exampleOutput": "15",
+      "starterCode": "def rec_sum(n):\n    pass\n",
+      "testCases": [
+        { "description": "rec_sum(5) == 15", "testCode": "assert rec_sum(5) == 15" },
+        { "description": "rec_sum(0) == 0", "testCode": "assert rec_sum(0) == 0" }
+      ],
+      "hints": ["Base case: `if n <= 0: return 0`. Recursive case: `return n + rec_sum(n - 1)`."],
+      "solution": "def rec_sum(n):\n    if n <= 0:\n        return 0\n    return n + rec_sum(n - 1)",
+      "explanation": "Adds `n` to the recursive sum of `n - 1` down to 0."
+    },
+    {
+      "id": "rec-e2",
+      "difficulty": "Easy",
+      "title": "Recursive Power",
+      "description": "Write `power(base, exp)` using recursion (assume `exp >= 0`).",
+      "exampleInput": "power(2, 4)",
+      "exampleOutput": "16",
+      "starterCode": "def power(base, exp):\n    pass\n",
+      "testCases": [
+        { "description": "2^4 = 16", "testCode": "assert power(2, 4) == 16" },
+        { "description": "5^0 = 1", "testCode": "assert power(5, 0) == 1" }
+      ],
+      "hints": ["Base case: `exp == 0` returns `1`."],
+      "solution": "def power(base, exp):\n    if exp == 0:\n        return 1\n    return base * power(base, exp - 1)",
+      "explanation": "Reduces exponent by 1 each call until reaching 0."
+    },
+    {
+      "id": "rec-m1",
+      "difficulty": "Medium",
+      "title": "Reverse String Recursively",
+      "description": "Write `rev_str(s)` using recursion (do not use `[::-1]`).",
+      "exampleInput": "rev_str('ninja')",
+      "exampleOutput": "ajnin",
+      "starterCode": "def rev_str(s):\n    pass\n",
+      "testCases": [
+        { "description": "'ninja' -> 'ajnin'", "testCode": "assert rev_str('ninja') == 'ajnin'" },
+        { "description": "'' -> ''", "testCode": "assert rev_str('') == ''" }
+      ],
+      "hints": ["If `len(s) <= 1: return s`; else `return rev_str(s[1:]) + s[0]`."],
+      "solution": "def rev_str(s):\n    if len(s) <= 1:\n        return s\n    return rev_str(s[1:]) + s[0]",
+      "explanation": "Moves the first character to the end after reversing the remaining suffix."
+    },
+    {
+      "id": "rec-m2",
+      "difficulty": "Medium",
+      "title": "Check Palindrome Recursively",
+      "description": "Write `is_palindrome(s)` returning `True` if `s` reads the same forwards and backwards.",
+      "exampleInput": "is_palindrome('radar')",
+      "exampleOutput": "True",
+      "starterCode": "def is_palindrome(s):\n    pass\n",
+      "testCases": [
+        { "description": "'radar' -> True", "testCode": "assert is_palindrome('radar') is True" },
+        { "description": "'code' -> False", "testCode": "assert is_palindrome('code') is False" },
+        { "description": "'a' -> True", "testCode": "assert is_palindrome('a') is True" }
+      ],
+      "hints": ["Compare `s[0] == s[-1]` and recurse on `s[1:-1]`."],
+      "solution": "def is_palindrome(s):\n    if len(s) <= 1:\n        return True\n    if s[0] != s[-1]:\n        return False\n    return is_palindrome(s[1:-1])",
+      "explanation": "Peels matching outer characters until 0 or 1 character remains."
+    },
+    {
+      "id": "rec-c1",
+      "difficulty": "Challenging",
+      "title": "Count Climbing Stairs Ways (Memoized)",
+      "description": "You can climb 1 or 2 steps at a time. Write `climb_ways(n)` returning the number of distinct ways to reach step `n`.",
+      "exampleInput": "climb_ways(4)",
+      "exampleOutput": "5",
+      "starterCode": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef climb_ways(n):\n    pass\n",
+      "testCases": [
+        { "description": "n=4 -> 5", "testCode": "assert climb_ways(4) == 5" },
+        { "description": "n=10 -> 89", "testCode": "assert climb_ways(10) == 89" }
+      ],
+      "hints": ["To reach step `n`, you came from `n-1` or `n-2`. Base cases: `n <= 1` -> `1`."],
+      "solution": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef climb_ways(n):\n    if n <= 1:\n        return 1\n    return climb_ways(n - 1) + climb_ways(n - 2)",
+      "explanation": "Recurrence mirrors Fibonacci; `@lru_cache` prevents exponential recomputation."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "Every recursive function needs a base case and a smaller recursive case.",
+      "CPython default recursion limit is 1000 frames.",
+      "Use `@functools.lru_cache` to memoize overlapping recursive calls."
+    ],
+    "summaryCode": "def fact(n):\n    return 1 if n <= 1 else n * fact(n - 1)"
+  }
+}

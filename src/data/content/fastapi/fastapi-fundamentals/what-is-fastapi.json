@@ -1,0 +1,172 @@
+{
+  "title": "What is FastAPI and ASGI?",
+  "subtitle": "Understanding why FastAPI is Python's fastest modern framework for building type-safe APIs",
+  "difficulty": "Beginner",
+  "estimatedMinutes": 12,
+  "language": "python",
+  "playgroundMode": "conceptual",
+  "whatIsIt": "FastAPI is a modern Python web framework for building APIs (the backend doors that mobile apps, React frontends, and AI models talk to). You write plain Python functions with standard type hints like `age: int`, and FastAPI automatically validates incoming data, runs at high async speed, and builds interactive API documentation for you!",
+  "realLifeExample": "Compare ordering at two kitchens:\n- **Older WSGI (Flask/Django sync)**: One chef waits completely idle at the toaster until bread pops before taking the next order.\n- **Modern ASGI (FastAPI)**: Like Demon Slayer's Thunder Breathing — while waiting for the database or an AI API to reply, the server instantly handles hundreds of other incoming requests without blocking!",
+  "whyDoWeNeedIt": "Traditional Python frameworks required writing manual JSON validation checks, manual Swagger/OpenAPI YAML files, and extra async plugins. FastAPI unifies Starlette (async web layer) and Pydantic (data validation) so one clean function gives you speed, safety, editor autocomplete, and instant `/docs`.",
+  "technicalExplanation": "FastAPI is built on **ASGI (Asynchronous Server Gateway Interface)** via **Starlette** for routing/WebSockets/middleware and **Pydantic** (powered by Rust `pydantic-core` in v2) for runtime type parsing, validation, and JSON serialization. Standard Python type annotations generate an **OpenAPI 3.1** JSON schema at startup, powering interactive **Swagger UI** (`/docs`) and **ReDoc** (`/redoc`).",
+  "howDoesItWork": [
+    "You create an application instance `app = FastAPI()`.",
+    "You decorate a Python function with `@app.get(\"/items/{id}\")` and add type hints (`id: int`).",
+    "An ASGI server like **Uvicorn** receives HTTP requests asynchronously over the network.",
+    "FastAPI parses and validates inputs through Pydantic before your function even runs — returning automatic 422 JSON errors if invalid.",
+    "Your function returns a `dict` or Pydantic model, which FastAPI serializes cleanly to JSON."
+  ],
+  "syntax": {
+    "language": "python",
+    "code": "from fastapi import FastAPI\n\napp = FastAPI(title=\"CodeSaga API\")\n\n@app.get(\"/health\")\nasync def health_check():\n    return {\"status\": \"ok\", \"engine\": \"ASGI\"}",
+    "parts": [
+      { "token": "FastAPI()", "meaning": "Creates the ASGI application instance and OpenAPI schema generator." },
+      { "token": "@app.get(\"/health\")", "meaning": "Path operation decorator registering HTTP GET on `/health`." },
+      { "token": "async def", "meaning": "Non-blocking coroutine executed directly on the ASGI event loop." }
+    ]
+  },
+  "codeExamples": [
+    {
+      "level": "Beginner",
+      "title": "Minimal 5-Line FastAPI Server",
+      "code": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/\")\ndef read_root():\n    return {\"message\": \"Welcome to Thunder API Dojo!\"}",
+      "expectedOutput": "GET / -> {\"message\": \"Welcome to Thunder API Dojo!\"}",
+      "lineByLine": [
+        "Line 3: Initializes the FastAPI app.",
+        "Line 5-7: Returns a Python dict, automatically converted to `application/json`."
+      ]
+    },
+    {
+      "level": "Intermediate",
+      "title": "Async Route with Type-Checked Parameter",
+      "code": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/slayers/{slayer_id}\")\nasync def get_slayer(slayer_id: int, rank: str = \"Mizunoto\"):\n    return {\"slayer_id\": slayer_id, \"rank\": rank}",
+      "expectedOutput": "GET /slayers/7?rank=Hashira -> {\"slayer_id\": 7, \"rank\": \"Hashira\"}",
+      "lineByLine": [
+        "`slayer_id: int` automatically converts `'7'` -> `7`, or rejects `'abc'` with HTTP 422.",
+        "`rank: str = \"Mizunoto\"` becomes an optional query parameter with a default value."
+      ]
+    },
+    {
+      "level": "Practical",
+      "title": "AI / ML Prediction Microservice Skeleton",
+      "code": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI(title=\"Sentiment Service\")\n\nclass TextInput(BaseModel):\n    text: str\n\n@app.post(\"/predict\")\nasync def predict(payload: TextInput):\n    score = 0.95 if \"great\" in payload.text.lower() else 0.30\n    return {\"label\": \"positive\" if score > 0.5 else \"negative\", \"score\": score}",
+      "expectedOutput": "POST /predict {\"text\": \"Great course!\"} -> {\"label\": \"positive\", \"score\": 0.95}",
+      "lineByLine": [
+        "Combines Pydantic `BaseModel` validation with FastAPI POST handling for AI model serving."
+      ]
+    }
+  ],
+  "visualExplanation": {
+    "type": "layers",
+    "title": "FastAPI Architecture Stack",
+    "layers": [
+      { "name": "Uvicorn (ASGI Server)", "detail": "Handles async network sockets & HTTP/WebSocket connections" },
+      { "name": "Starlette (Web Core)", "detail": "Routing, middleware, CORS, background tasks, WebSockets" },
+      { "name": "Pydantic (Validation Core)", "detail": "Type parsing, JSON serialization & OpenAPI schema generation" },
+      { "name": "Your FastAPI Endpoints", "detail": "Clean type-hinted business logic + automatic /docs" }
+    ]
+  },
+  "commonMistakes": [
+    {
+      "title": "Putting blocking I/O calls (`requests.get`, `time.sleep`) inside `async def`",
+      "whyWrong": "Calling a synchronous blocking library inside `async def` freezes the entire event loop for ALL users! Use `await httpx.AsyncClient().get(...)` and `await asyncio.sleep(...)` inside `async def`, or use regular `def` so FastAPI runs it safely in a worker threadpool.",
+      "wrongCode": "@app.get(\"/slow\")\nasync def slow():\n    time.sleep(5)  # Blocks whole event loop!\n    return {\"ok\": True}",
+      "correctCode": "@app.get(\"/fast\")\nasync def fast():\n    await asyncio.sleep(5)  # Non-blocking!\n    return {\"ok\": True}"
+    },
+    {
+      "title": "Running `python main.py` expecting Uvicorn to start automatically",
+      "whyWrong": "Creating `app = FastAPI()` does not start a web server by itself. You must launch it with `fastapi dev main.py` or `uvicorn main:app --reload`.",
+      "wrongCode": "python main.py  # Exits immediately without serving HTTP!",
+      "correctCode": "uvicorn main:app --reload"
+    }
+  ],
+  "interviewQuestions": [
+    {
+      "question": "What is the difference between WSGI and ASGI?",
+      "answer": "WSGI (used by classic Flask and Django) handles one synchronous request per worker thread/process. ASGI (used by FastAPI) is asynchronous-first, enabling non-blocking `async/await` concurrency, WebSockets, and HTTP/2 on a single event loop."
+    },
+    {
+      "question": "Which two core libraries power FastAPI under the hood?",
+      "answer": "Starlette (for ASGI web routing, middleware, and WebSockets) and Pydantic (for type-safe data validation, serialization, and OpenAPI schema generation)."
+    },
+    {
+      "question": "What happens in FastAPI if a route is defined with `def` instead of `async def`?",
+      "answer": "FastAPI intelligently runs synchronous `def` routes inside an external AnyIO worker threadpool so they don't block the main async event loop."
+    }
+  ],
+  "practiceProblems": [
+    {
+      "id": "fapi-intro-e1",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Protocol Standard Behind FastAPI",
+      "description": "Which server interface allows FastAPI to support `async/await` and WebSockets natively?",
+      "options": ["CGI", "WSGI", "ASGI", "FTP"],
+      "correctOptionIndex": 2,
+      "hints": ["Stands for Asynchronous Server Gateway Interface."],
+      "explanation": "FastAPI is built on ASGI (via Starlette and Uvicorn)."
+    },
+    {
+      "id": "fapi-intro-e2",
+      "difficulty": "Easy",
+      "type": "Conceptual MCQ",
+      "title": "Interactive Documentation URL",
+      "description": "By default, which path serves FastAPI's interactive Swagger UI documentation?",
+      "options": ["/swagger-home", "/docs", "/openapi.html", "/api-help"],
+      "correctOptionIndex": 1,
+      "hints": ["It is a short 4-letter path."],
+      "explanation": "FastAPI serves Swagger UI at `/docs` and ReDoc at `/redoc` automatically."
+    },
+    {
+      "id": "fapi-intro-m1",
+      "difficulty": "Medium",
+      "type": "Scenario Analysis",
+      "title": "Diagnosing a Frozen FastAPI Server",
+      "description": "Your `async def fetch_external()` route calls `requests.get('https://slow-api.com')` (which takes 4 seconds), and during those 4 seconds ALL other `/health` requests freeze completely. Why?",
+      "options": [
+        "Pydantic disables `/health` during POST requests",
+        "`requests.get` is synchronous blocking I/O inside `async def`, stalling the event loop",
+        "Uvicorn only allows 1 request per minute",
+        "Python type hints slow down HTTP GET"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["`requests` does not support `await` and blocks the single event loop thread."],
+      "explanation": "Use an async HTTP client like `httpx.AsyncClient` with `await`, or define the route with plain `def` so FastAPI delegates it to a threadpool."
+    },
+    {
+      "id": "fapi-intro-m2",
+      "difficulty": "Medium",
+      "type": "Conceptual MCQ",
+      "title": "Invalid Type Validation Status Code",
+      "description": "If a route expects `item_id: int` and a client requests `/items/banana`, what HTTP status code does FastAPI return automatically?",
+      "options": ["200 OK", "404 Not Found", "422 Unprocessable Entity", "500 Internal Server Error"],
+      "correctOptionIndex": 2,
+      "hints": ["FastAPI uses a standard HTTP validation error code in the 4xx range."],
+      "explanation": "Pydantic catches validation errors and FastAPI responds with HTTP `422` detailing exactly which field failed."
+    },
+    {
+      "id": "fapi-intro-c1",
+      "difficulty": "Challenging",
+      "type": "Scenario Analysis",
+      "title": "Choosing `async def` vs `def` for CPU-Bound vs I/O-Bound Code",
+      "description": "You have Endpoint A calling an async Postgres driver (`await db.fetch(...)`) and Endpoint B calling a legacy synchronous `psycopg2` driver. How should you declare A and B?",
+      "options": [
+        "Both as `async def`",
+        "A as `async def`, B as plain `def`",
+        "A as plain `def`, B as `async def`",
+        "Both as plain `def` with global locks"
+      ],
+      "correctOptionIndex": 1,
+      "hints": ["Awaitable libraries go in `async def`; blocking sync libraries go in `def` (threadpool)."],
+      "explanation": "`async def` awaits async drivers directly on the event loop; plain `def` safely offloads blocking sync drivers to FastAPI's threadpool."
+    }
+  ],
+  "quickRevision": {
+    "points": [
+      "FastAPI = Starlette (ASGI web layer) + Pydantic (data validation).",
+      "Automatic interactive API docs live at `/docs` (Swagger UI) and `/redoc`.",
+      "Never put blocking sync calls inside `async def` — use `await` or plain `def`."
+    ],
+    "summaryCode": "from fastapi import FastAPI\napp = FastAPI()\n@app.get(\"/\")\nasync def root(): return {\"ok\": True}"
+  }
+}
